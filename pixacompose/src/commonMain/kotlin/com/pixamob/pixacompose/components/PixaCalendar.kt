@@ -48,6 +48,9 @@ public class PixaDateLabels(
     public val weekdays: List<String>,
     public val previousMonth: String,
     public val nextMonth: String,
+    /** Screen-reader actions of [PixaWeekStrip]. */
+    public val previousWeek: String = "Previous week",
+    public val nextWeek: String = "Next week",
 ) {
     public companion object {
         public val English: PixaDateLabels = PixaDateLabels(

@@ -159,6 +159,8 @@ fun ShowcaseApp(
 
             BentoSection()
 
+            DataSection()
+
             FormsSection()
 
             ImageSection()
