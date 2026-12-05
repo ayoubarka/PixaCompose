@@ -25,7 +25,7 @@ androidApp/       thin Android wrapper
 - **Foundation only** in `:pixacompose`: no Material, no third-party UI libraries. The one exception is `kotlinx-datetime`, which has no UI and backs PixaCalendar, PixaDatePicker and PixaTimeInput. Heavy features go in separate optional modules (`pixacompose-media`, ...), which may use a third-party library only if it has no Material dependency and no look of its own; check with `./gradlew :<module>:dependencies`.
 - **No raw colors outside `styles/`.** Components read `PixaTheme.colors.*`; `Color.Transparent` is the only literal allowed.
 - **Anything with a background is built on `PixaSurface`.** It has four forms: static, clickable (`onClick`), two-state (`checked`/`onCheckedChange`) and one-of-many (`selected`/`onClick`). Borders come from `outlinedBorder()` and `filledBorder()` in `components/Borders.kt`. Do not draw borders, shadows or press feedback anywhere else.
-- **Add nothing until a real app needs it.** Two built-in styles only (Minimal, Cartoon); other looks are an app's own `PixaStyle`. Bento is a layout made of `PixaCard`s, not a style or a component.
+- **Add nothing until a real app needs it.** Two built-in styles only (Minimal, Cartoon); other looks are an app's own `PixaStyle`. Bento is a layout, not a style: `PixaBentoGrid` places `PixaCard`s and `PixaStatTile`s of mixed sizes.
 - **Every public component, type and composition local is prefixed `Pixa`** (`PixaButton`, `PixaButtonVariant`, `LocalPixaContentColor`), and its file is named after it. This keeps them from clashing with Material or app components of the same name.
 - **Components nest through slots**, e.g. `PixaAvatar { PixaImage(...) }`. The core module cannot depend on an optional module, so core components never call `PixaImage` or a chart directly.
 - **Slots over parameters.** A component takes `variant`, `size`, `enabled`, `modifier` and content lambdas. No `leadingIcon`, `customColors`, `customTextStyle` style parameters, and no preset variants of a component inside the library. The exceptions are `PixaCard` and `PixaButton`, which take `color` and `contentColor` so apps can make colored tiles and brand-colored buttons ("Continue with Google").
@@ -40,12 +40,12 @@ androidApp/       thin Android wrapper
 ## Verify
 
 ```bash
-./gradlew :showcase:jvmTest            # renders to showcase/build/snapshots/ (pages, overlays, interaction, image, brand)
+./gradlew :showcase:jvmTest            # renders to showcase/build/snapshots/ (pages, sections, overlays, interaction, image, brand)
 ./gradlew :androidApp:assembleDebug
 ```
 
 Look at the snapshots after any visual change, in at least Minimal and Cartoon. Every new
-component gets a section in the showcase, and every overlay an entry in `OverlayDemo` so it is
+component gets a section in the showcase (new sections also go in `SectionSnapshotTest`), and every overlay an entry in `OverlayDemo` so it is
 rendered open. Delays (`delay()`) run on real time in the headless scene, not the frame clock.
 
 iOS targets are declared but cannot be compiled on a machine without full Xcode.

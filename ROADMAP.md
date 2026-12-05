@@ -7,7 +7,7 @@ Decisions taken on 2026-11-12:
 - **Targets:** Android and iOS for apps, plus desktop for the showcase and snapshot tests.
 - **Repo:** same GitHub repo; 1.x moves to a `legacy` branch, `main` restarts as 2.0.
 - **Two built-in styles:** Minimal (tools, health, finance) and Cartoon (games, playful apps). Any other look is an app's own `PixaStyle`, usually a `copy()` of Minimal with its colors, radii and fonts. Neon was removed after it proved a third look needs no component edits.
-- **Bento is a layout, not a style:** cards of mixed sizes in rows and columns. There is no Bento style and no grid component.
+- **Bento is a layout, not a style:** cards of mixed sizes in rows and columns. There is no Bento style. (2026-12-05: Repnify needed tiles spanning rows, so `PixaBentoGrid` was added.)
 - **Nothing is added until a real app needs it.** This applies to components, style knobs and optional modules alike.
 
 ## Architecture
@@ -49,6 +49,8 @@ The test for every change: a new style must never require editing a component.
   - RTL: chevrons mirror, `PixaTimeInput` and charts stay left to right.
   - Modules: `pixacompose-datetime` merged into core; `pixacompose-image` renamed `pixacompose-media`. Charts on Vico 3.3.1: several series, stacked bars, combo, scatter, candlestick, pie, guides, value labels, scroll and zoom, legend, `formatValue`, `interactive`. Kotlin 2.4.21, Compose 1.12.2, AGP 9.4.1.
   - Review notes, not fixed: `PixaTimeline` steps are now one screen-reader item each, but a done step has no spoken state (the check has no description, and the library has no strings to say "done"); `Tints.kt` darkens icon tile tints with `Color.Black`, a literal outside `styles/`; `PixaTimeline`'s current dot is filled with `background`, which shows as a different shade inside a card.
+- [ ] **5g. Repnify components** (2026-12-05, from Repnify's `MISSING_COMPONENTS.md`)
+  - Layout: `PixaBentoGrid` (columns, column and row spans, rows as tall as their tallest tile), `PixaStatTile` (label, value, unit, icon and caption slots; `Md`/`Lg`), `onClick` on `PixaCard` instead of a separate tile component.
 - [ ] **6. Polish** - pixel-diff snapshot tests, docs site, 2.0.0 release.
 
 Waiting for an app to ask: gradient and translucent fills on `PixaSurface`, a floating bottom bar.
