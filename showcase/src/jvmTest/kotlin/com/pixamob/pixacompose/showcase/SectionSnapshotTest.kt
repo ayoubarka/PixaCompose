@@ -26,6 +26,8 @@ class SectionSnapshotTest {
     private val sections: List<Triple<String, Int, @Composable () -> Unit>> = listOf(
         Triple("bento", 1500, { BentoSection() }),
         Triple("data", 1300, { DataSection() }),
+        Triple("entry", 1900, { EntrySection() }),
+        Triple("pillnav", 440, { PillNavSection() }),
     )
 
     @Test

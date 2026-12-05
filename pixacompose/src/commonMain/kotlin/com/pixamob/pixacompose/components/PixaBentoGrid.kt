@@ -90,7 +90,7 @@ public fun PixaBentoGrid(
     }
 }
 
-private class BentoTile(val span: Int, val rowSpan: Int, val key: Any?, val content: @Composable () -> Unit)
+internal class BentoTile(val span: Int, val rowSpan: Int, val key: Any?, val content: @Composable () -> Unit)
 
 private class BentoTiles : PixaBentoScope {
     val tiles = mutableListOf<BentoTile>()
@@ -100,10 +100,10 @@ private class BentoTiles : PixaBentoScope {
     }
 }
 
-private class BentoCell(val column: Int, val row: Int, val span: Int, val rowSpan: Int)
+internal class BentoCell(val column: Int, val row: Int, val span: Int, val rowSpan: Int)
 
 /** Places tiles in order, each in the first free cell at or after the previous tile's. */
-private fun placeTiles(columns: Int, tiles: List<BentoTile>): List<BentoCell> {
+internal fun placeTiles(columns: Int, tiles: List<BentoTile>): List<BentoCell> {
     val taken = mutableListOf<BooleanArray>()
     fun isTaken(row: Int, column: Int) = taken.getOrNull(row)?.get(column) == true
     var cursorRow = 0

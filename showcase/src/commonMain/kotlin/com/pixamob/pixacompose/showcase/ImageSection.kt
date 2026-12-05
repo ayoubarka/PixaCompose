@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -12,6 +13,10 @@ import androidx.compose.ui.unit.dp
 import com.pixamob.pixacompose.components.PixaAvatar
 import com.pixamob.pixacompose.components.PixaAvatarSize
 import com.pixamob.pixacompose.media.PixaImage
+import com.pixamob.pixacompose.media.PixaImageCard
+import com.pixamob.pixacompose.components.PixaBadge
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.height
 import com.pixamob.pixacompose.primitives.PixaIcon
 import com.pixamob.pixacompose.primitives.PixaIcons
 import com.pixamob.pixacompose.primitives.PixaText
@@ -38,5 +43,20 @@ fun ImageSection(model: Any? = SampleImage) {
         PixaImage(null, contentDescription = null, modifier = Modifier.size(64.dp), error = {
             PixaIcon(PixaIcons.Close, contentDescription = "Failed", modifier = Modifier.align(Alignment.Center))
         })
+    }
+
+    PixaText("Image card", style = PixaTheme.typography.h3)
+    PixaImageCard(model, Modifier.fillMaxWidth().height(200.dp), onClick = {}) {
+        Column(Modifier.align(Alignment.BottomStart), verticalArrangement = Arrangement.spacedBy(PixaTheme.spacing.xs)) {
+            PixaBadge { PixaText("New") }
+            PixaText("Upper body power", style = PixaTheme.typography.h2)
+            PixaText("45 min · 6 exercises", style = PixaTheme.typography.bodySmall)
+        }
+    }
+    // No photo: the placeholder slot stands in.
+    PixaImageCard(null, Modifier.fillMaxWidth().height(120.dp), placeholder = {
+        PixaIcon(PixaIcons.Plus, contentDescription = null, modifier = Modifier.align(Alignment.TopEnd).padding(PixaTheme.spacing.lg), size = 48.dp)
+    }) {
+        PixaText("Start a program", Modifier.align(Alignment.BottomStart), style = PixaTheme.typography.h3)
     }
 }

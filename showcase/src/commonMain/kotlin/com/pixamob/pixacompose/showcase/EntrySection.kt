@@ -1,0 +1,64 @@
+package com.pixamob.pixacompose.showcase
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import com.pixamob.pixacompose.components.PixaButton
+import com.pixamob.pixacompose.components.PixaButtonSize
+import com.pixamob.pixacompose.components.PixaButtonVariant
+import com.pixamob.pixacompose.components.PixaCheckbox
+import com.pixamob.pixacompose.components.PixaInput
+import com.pixamob.pixacompose.components.PixaNumberPad
+import com.pixamob.pixacompose.components.PixaSearchField
+import com.pixamob.pixacompose.components.PixaSwipeRow
+import com.pixamob.pixacompose.primitives.PixaText
+import com.pixamob.pixacompose.theme.PixaTheme
+
+private class LoggedSet(val number: Int, val reps: Int, val kg: String, done: Boolean) {
+    var done by mutableStateOf(done)
+}
+
+/** Fast entry: a search field, rows that swipe away, and a number pad that replaces the keyboard. */
+@Composable
+fun EntrySection() {
+    PixaText("Search field", style = PixaTheme.typography.h3)
+    var query by remember { mutableStateOf("") }
+    PixaSearchField(query, { query = it }, Modifier.fillMaxWidth(), placeholder = "Search exercises")
+    PixaSearchField("Bench press", {}, Modifier.fillMaxWidth())
+
+    PixaText("Swipe row", style = PixaTheme.typography.h3)
+    var nextNumber by remember { mutableIntStateOf(4) }
+    val sets = remember { mutableStateListOf(LoggedSet(1, 10, "60", true), LoggedSet(2, 8, "62.5", true), LoggedSet(3, 8, "62.5", false)) }
+    Column(verticalArrangement = Arrangement.spacedBy(PixaTheme.spacing.sm)) {
+        sets.forEach { set ->
+            PixaSwipeRow(onSwipeDelete = { sets.remove(set) }, done = set.done) {
+                PixaText("${set.number}", style = PixaTheme.typography.label)
+                PixaText("${set.kg} kg × ${set.reps}", Modifier.weight(1f))
+                PixaCheckbox(set.done, { set.done = it }, contentDescription = "Set ${set.number} done")
+            }
+        }
+    }
+    PixaButton(onClick = { sets += LoggedSet(nextNumber++, 8, "62.5", false) }, variant = PixaButtonVariant.Outline, size = PixaButtonSize.Sm) {
+        PixaText("Add set")
+    }
+
+    PixaText("Number pad", style = PixaTheme.typography.h3)
+    var weight by remember { mutableStateOf("62.5") }
+    PixaInput(weight, {}, Modifier.fillMaxWidth(), readOnly = true, trailing = { PixaText("kg") })
+    PixaNumberPad(
+        value = weight,
+        onValueChange = { weight = it },
+        step = 2.5,
+        onNext = {},
+        customKey = { PixaText("Last") },
+        onCustomKey = { weight = "60" },
+    )
+}

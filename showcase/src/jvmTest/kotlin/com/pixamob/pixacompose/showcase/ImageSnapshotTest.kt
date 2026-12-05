@@ -41,7 +41,7 @@ class ImageSnapshotTest {
             val outDir = File("build/snapshots/image").apply { mkdirs() }
             for (style in PixaStyles.all) {
                 for ((source, model) in listOf("bytes" to SampleImage, "url" to url)) {
-                    ImageComposeScene(width = 840, height = 680, density = Density(2f)) {
+                    ImageComposeScene(width = 840, height = 1500, density = Density(2f)) {
                         PixaTheme(style = style, darkTheme = false) {
                             Column(
                                 Modifier.fillMaxSize().background(PixaTheme.colors.background).padding(20.dp),

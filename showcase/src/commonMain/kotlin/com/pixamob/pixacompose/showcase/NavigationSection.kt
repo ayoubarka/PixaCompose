@@ -36,6 +36,9 @@ import com.pixamob.pixacompose.theme.PixaTheme
 /** @param selectInitiallyOpen lets a snapshot test start with the PixaSelect's menu showing. */
 @Composable
 fun NavigationSection(selectInitiallyOpen: Boolean = false) {
+    PillNavSection()
+
+    // A segmented control: kg or lb, chart ranges.
     PixaText("Tabs", style = PixaTheme.typography.h3)
     var tab by remember { mutableIntStateOf(0) }
     PixaTabs(Modifier.fillMaxWidth()) {

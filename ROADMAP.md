@@ -52,9 +52,11 @@ The test for every change: a new style must never require editing a component.
 - [ ] **5g. Repnify components** (2026-12-05, from Repnify's `MISSING_COMPONENTS.md`)
   - Layout: `PixaBentoGrid` (columns, column and row spans, rows as tall as their tallest tile), `PixaStatTile` (label, value, unit, icon and caption slots; `Md`/`Lg`), `onClick` on `PixaCard` instead of a separate tile component.
   - Data display: `trackColor` and `roundCaps` on `PixaCircularProgress`, `PixaRings` (rings inside each other, a tinted track each), `PixaWeekStrip` (marked, today, selected, swipe between weeks with screen-reader actions; `PixaDateLabels` gained `previousWeek`/`nextWeek`), `PixaSparkline` and `PixaMiniBars` (no axes, for inside a tile). `PixaMuscleMap` was left out: an anatomical figure is app content, not a style-neutral component.
+  - The rest: `PixaPillNavBar` with `PixaPillNavItem` (floating capsule, the selected item grows into a labelled pill; takes `color`/`contentColor` like `PixaCard`), `PixaSearchField`, `PixaNumberPad` (digits, decimal, delete, step keys, Next and a custom key, with `PixaNumberPadLabels`), `PixaSwipeRow` (swipe to delete with a screen-reader action, success fill when done), and `PixaImageCard` in `pixacompose-media` (photo, scrim, placeholder and overlay slots). `PixaIcons` gained `Search` and `Backspace` for them. No `PixaSegmentedControl`: `PixaTabs` already is one. No `pixacompose-icons` module: icons stay with the app.
+  - Not checked on a device: swipe gestures (row, week strip) next to a scrolling list, the number pad above the navigation bar, the pill label reveal with TalkBack and VoiceOver.
 - [ ] **6. Polish** - pixel-diff snapshot tests, docs site, 2.0.0 release.
 
-Waiting for an app to ask: gradient and translucent fills on `PixaSurface`, a floating bottom bar.
+Waiting for an app to ask: gradient and translucent fills on `PixaSurface`.
 
 ## Carried over from 1.x
 
