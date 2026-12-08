@@ -23,13 +23,19 @@ internal fun tintFill(color: Color): Color =
 /** How much an accent is darkened when drawn on a light theme. */
 private const val LightThemeDarken = 0.3f
 
+/** How much an accent is lifted toward the foreground when drawn on a dark theme. */
+private const val DarkThemeLift = 0.35f
+
 /**
  * An accent [color] as icon or text on its own [tintFill]. On a light theme it is darkened so
- * mid-tone accents (yellow, orange, light green) keep at least 3:1 contrast with the fill.
+ * mid-tone accents (yellow, orange, light green) keep at least 3:1 contrast with the fill; on a
+ * dark theme it is lifted toward the light foreground, so dark accents (navy, plum, forest)
+ * still read on the dark fill.
  */
 @Composable
 internal fun tintContent(color: Color): Color =
-    if (PixaTheme.isDark) color else lerp(color, Color.Black.copy(alpha = color.alpha), LightThemeDarken)
+    if (PixaTheme.isDark) lerp(color, PixaTheme.colors.foreground.copy(alpha = color.alpha), DarkThemeLift)
+    else lerp(color, Color.Black.copy(alpha = color.alpha), LightThemeDarken)
 
 /** Outline of a selected tile: at least 2dp so selection reads even in thin-lined styles. */
 @Composable
