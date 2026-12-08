@@ -1,5 +1,10 @@
 package com.pixamob.pixacompose.components
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.background
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -39,6 +44,12 @@ private val SwipeThreshold = 48.dp
  * [onNext], a swipe sideways changes the week; screen readers get them as actions.
  *
  * The caller owns which week is shown: pass its seven [days], usually Monday first.
+ *
+ * @param dots up to three small dots under a day's date, such as the colours of that day's
+ * reminders. Every pill keeps the dot row's height once any day has a dot, so they line up.
+ * @param fillSelected fills the [selected] day with the foreground colour (text in the
+ * background colour) instead of growing and outlining it, a strong mark that reads in light
+ * and dark themes.
  */
 @Composable
 public fun PixaWeekStrip(
@@ -51,7 +62,11 @@ public fun PixaWeekStrip(
     labels: PixaDateLabels = PixaDateLabels.English,
     onPrevious: (() -> Unit)? = null,
     onNext: (() -> Unit)? = null,
+    dots: (LocalDate) -> List<Color> = { emptyList() },
+    fillSelected: Boolean = false,
 ) {
+    val dotsByDay = days.associateWith { dots(it).take(MaxDots) }
+    val anyDots = dotsByDay.values.any { it.isNotEmpty() }
     val colors = PixaTheme.colors
     val typography = PixaTheme.typography
     val previous by rememberUpdatedState(onPrevious)
@@ -89,13 +104,19 @@ public fun PixaWeekStrip(
         days.forEach { day ->
             val isSelected = day == selected
             val isMarked = day in marked
-            val (fill, ink) = if (isMarked) colors.primary to colors.primaryForeground else colors.muted to colors.mutedForeground
+            val filled = fillSelected && isSelected
+            val (fill, ink) = when {
+                filled -> colors.foreground to colors.background
+                isMarked -> colors.primary to colors.primaryForeground
+                else -> colors.muted to colors.mutedForeground
+            }
             val border = when {
+                filled -> filledBorder()
                 isSelected -> selectedBorder(colors.ring)
                 day == today -> selectedBorder(colors.foreground)
                 else -> filledBorder()
             }
-            val scale by animateFloatAsState(if (isSelected) SelectedTileScale else 1f, PixaTheme.motion.state.spec())
+            val scale by animateFloatAsState(if (isSelected && !filled) SelectedTileScale else 1f, PixaTheme.motion.state.spec())
             val pill: @Composable BoxScope.() -> Unit = {
                 Column(
                     Modifier.fillMaxWidth().padding(vertical = PixaTheme.spacing.sm),
@@ -104,6 +125,7 @@ public fun PixaWeekStrip(
                 ) {
                     PixaText(labels.weekdays[day.dayOfWeek.isoDayNumber - 1], style = typography.caption, color = ink)
                     PixaText(day.day.toString(), style = typography.label.copy(fontWeight = FontWeight.Bold), color = ink)
+                    if (anyDots) DayDots(dotsByDay.getValue(day))
                 }
             }
             val cell = Modifier.weight(1f).graphicsLayer { scaleX = scale; scaleY = scale }
@@ -123,5 +145,17 @@ public fun PixaWeekStrip(
                 PixaSurface(cell, color = fill, contentColor = ink, shape = PixaTheme.shapes.full, border = border, content = pill)
             }
         }
+    }
+}
+
+private const val MaxDots = 3
+private val DotSize = 6.dp
+
+@Composable
+private fun DayDots(colors: List<Color>) {
+    Row(horizontalArrangement = Arrangement.spacedBy(DotSize / 2)) {
+        // An empty day keeps the row's height, so its pill lines up with the others.
+        if (colors.isEmpty()) Box(Modifier.size(DotSize))
+        colors.forEach { Box(Modifier.size(DotSize).background(it, CircleShape)) }
     }
 }

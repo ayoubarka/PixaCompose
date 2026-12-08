@@ -1,5 +1,8 @@
 package com.pixamob.pixacompose.components
 
+import androidx.compose.ui.unit.Dp
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -65,7 +68,12 @@ public class PixaDateLabels(
     }
 }
 
-private val CellSize = 40.dp
+/** Edge of one day cell. [Lg] suits a calendar that fills a phone's width and shows content in each day. */
+public enum class PixaCalendarSize(internal val cell: Dp) { Md(40.dp), Lg(48.dp) }
+
+/** What a custom day cell of [PixaCalendar] needs to know about its day. */
+public data class PixaCalendarDay(val date: LocalDate, val selected: Boolean, val today: Boolean, val enabled: Boolean)
+
 private const val DaysInWeek = 7
 private const val WeekRows = 6
 
@@ -76,27 +84,37 @@ internal fun currentDate(): LocalDate =
 /**
  * One month of days with previous and next buttons. It holds which month is shown; the caller
  * owns [selected]. Days for which [isEnabled] is false are dimmed and cannot be picked.
+ *
+ * @param onSelect null for a calendar that only shows days, such as a month of moods.
+ * @param onMonthChange called with the first day of the month a button is about to show;
+ * return false to stay, for example to show a paywall instead.
+ * @param day draws each day cell itself (fill, content, outline), such as a face on a coloured
+ * square. Null draws the date, with the selected and today fills.
  */
 @Composable
 public fun PixaCalendar(
     selected: LocalDate?,
-    onSelect: (LocalDate) -> Unit,
+    onSelect: ((LocalDate) -> Unit)?,
     modifier: Modifier = Modifier,
     today: LocalDate = remember { currentDate() },
     firstDayOfWeek: DayOfWeek = DayOfWeek.MONDAY,
     isEnabled: (LocalDate) -> Boolean = { true },
     labels: PixaDateLabels = PixaDateLabels.English,
+    size: PixaCalendarSize = PixaCalendarSize.Md,
+    onMonthChange: (LocalDate) -> Boolean = { true },
+    day: (@Composable BoxScope.(PixaCalendarDay) -> Unit)? = null,
 ) {
+    val cellSize = size.cell
     val colors = PixaTheme.colors
     val typography = PixaTheme.typography
     var month by remember { mutableStateOf((selected ?: today).let { LocalDate(it.year, it.month, 1) }) }
     val leadingBlanks = (month.dayOfWeek.isoDayNumber - firstDayOfWeek.isoDayNumber + DaysInWeek) % DaysInWeek
     val daysInMonth = month.daysUntil(month.plus(1, DateTimeUnit.MONTH))
 
-    Column(modifier.width(CellSize * DaysInWeek), verticalArrangement = Arrangement.spacedBy(PixaTheme.spacing.xs)) {
+    Column(modifier.width(cellSize * DaysInWeek), verticalArrangement = Arrangement.spacedBy(PixaTheme.spacing.xs)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             PixaButton(
-                onClick = { month = month.minus(1, DateTimeUnit.MONTH) },
+                onClick = { month.minus(1, DateTimeUnit.MONTH).let { if (onMonthChange(it)) month = it } },
                 variant = PixaButtonVariant.Ghost,
                 size = PixaButtonSize.Sm,
             ) { PixaIcon(PixaIcons.ChevronLeft, contentDescription = labels.previousMonth, size = 16.dp) }
@@ -104,7 +122,7 @@ public fun PixaCalendar(
                 PixaText("${labels.months[month.month.number - 1]} ${month.year}", style = typography.label)
             }
             PixaButton(
-                onClick = { month = month.plus(1, DateTimeUnit.MONTH) },
+                onClick = { month.plus(1, DateTimeUnit.MONTH).let { if (onMonthChange(it)) month = it } },
                 variant = PixaButtonVariant.Ghost,
                 size = PixaButtonSize.Sm,
             ) { PixaIcon(PixaIcons.ChevronRight, contentDescription = labels.nextMonth, size = 16.dp) }
@@ -112,7 +130,7 @@ public fun PixaCalendar(
         Row {
             repeat(DaysInWeek) { column ->
                 val weekday = (firstDayOfWeek.isoDayNumber - 1 + column) % DaysInWeek
-                Box(Modifier.size(CellSize), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(cellSize), contentAlignment = Alignment.Center) {
                     PixaText(labels.weekdays[weekday], style = typography.caption, color = colors.mutedForeground)
                 }
             }
@@ -123,38 +141,79 @@ public fun PixaCalendar(
             repeat(WeekRows) { row ->
                 Row {
                     repeat(DaysInWeek) { column ->
-                        val day = row * DaysInWeek + column - leadingBlanks + 1
-                        if (day in 1..daysInMonth) {
-                            val date = LocalDate(month.year, month.month, day)
-                            val isSelected = date == selected
-                            val isToday = date == today
-                            val contentColor = when {
-                                isSelected -> colors.primaryForeground
-                                isToday -> colors.accentForeground
-                                else -> colors.foreground
+                        val number = row * DaysInWeek + column - leadingBlanks + 1
+                        if (number in 1..daysInMonth) {
+                            val date = LocalDate(month.year, month.month, number)
+                            val info = PixaCalendarDay(date, date == selected, date == today, isEnabled(date))
+                            val cell = Modifier
+                                .size(cellSize)
+                                .semantics { contentDescription = "$number ${labels.months[month.month.number - 1]} ${month.year}" }
+                            if (day != null) {
+                                CustomDay(info, cell, onSelect, day)
+                            } else {
+                                DefaultDay(info, cell, onSelect)
                             }
-                            PixaSurface(
-                                selected = isSelected,
-                                onClick = { onSelect(date) },
-                                modifier = Modifier
-                                    .size(CellSize)
-                                    .semantics { contentDescription = "$day ${labels.months[month.month.number - 1]} ${month.year}" },
-                                enabled = isEnabled(date),
-                                color = when {
-                                    isSelected -> colors.primary
-                                    isToday -> colors.accent
-                                    else -> Color.Transparent
-                                },
-                                contentColor = contentColor,
-                                shape = PixaTheme.shapes.sm,
-                                contentAlignment = Alignment.Center,
-                            ) { PixaText(day.toString(), style = typography.bodySmall) }
                         } else {
-                            Spacer(Modifier.size(CellSize))
+                            Spacer(Modifier.size(cellSize))
                         }
                     }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun DefaultDay(day: PixaCalendarDay, modifier: Modifier, onSelect: ((LocalDate) -> Unit)?) {
+    val colors = PixaTheme.colors
+    val contentColor = when {
+        day.selected -> colors.primaryForeground
+        day.today -> colors.accentForeground
+        else -> colors.foreground
+    }
+    val fill = when {
+        day.selected -> colors.primary
+        day.today -> colors.accent
+        else -> Color.Transparent
+    }
+    val text: @Composable BoxScope.() -> Unit = { PixaText(day.date.day.toString(), style = PixaTheme.typography.bodySmall) }
+    if (onSelect != null) {
+        PixaSurface(
+            selected = day.selected,
+            onClick = { onSelect(day.date) },
+            modifier = modifier,
+            enabled = day.enabled,
+            color = fill,
+            contentColor = contentColor,
+            shape = PixaTheme.shapes.sm,
+            contentAlignment = Alignment.Center,
+            content = text,
+        )
+    } else {
+        PixaSurface(modifier, color = fill, contentColor = contentColor, shape = PixaTheme.shapes.sm, contentAlignment = Alignment.Center, content = text)
+    }
+}
+
+@Composable
+private fun CustomDay(
+    day: PixaCalendarDay,
+    modifier: Modifier,
+    onSelect: ((LocalDate) -> Unit)?,
+    content: @Composable BoxScope.(PixaCalendarDay) -> Unit,
+) {
+    // A small gap around each custom cell, so filled cells read as separate squares.
+    val inner = modifier.padding(PixaTheme.spacing.xs / 2)
+    if (onSelect != null) {
+        PixaSurface(
+            selected = day.selected,
+            onClick = { onSelect(day.date) },
+            modifier = inner,
+            enabled = day.enabled,
+            color = Color.Transparent,
+            shape = PixaTheme.shapes.sm,
+            contentAlignment = Alignment.Center,
+        ) { content(day) }
+    } else {
+        Box(inner, contentAlignment = Alignment.Center) { content(day) }
     }
 }
