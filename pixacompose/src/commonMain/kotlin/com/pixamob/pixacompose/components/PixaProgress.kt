@@ -1,5 +1,9 @@
 package com.pixamob.pixacompose.components
 
+import androidx.compose.ui.graphics.isSpecified
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -22,15 +26,60 @@ import com.pixamob.pixacompose.primitives.ProvideContentStyle
 import com.pixamob.pixacompose.primitives.PixaSurface
 import com.pixamob.pixacompose.theme.PixaTheme
 
-/** A horizontal bar showing how far along something is. [value] is clamped to 0..1. */
+/**
+ * A horizontal bar showing how far along something is. [value] is clamped to 0..1 for drawing.
+ *
+ * @param color the bar; the primary colour by default.
+ * @param overColor when set, a [value] past 1 (over a goal) fills the whole bar in this colour
+ * and turns the caption the same colour. Unspecified keeps the bar full in [color].
+ * @param segments when above 0, draws that many separate steps, filled up to [value], such as
+ * the days of a course; 0 draws one continuous bar.
+ * @param caption a line under the bar that says the progress in words ("12 g left", "320 over",
+ * "Day 3 of 7"), so the colour is never the only cue.
+ */
 @Composable
 public fun PixaProgress(
     value: Float,
     modifier: Modifier = Modifier,
     height: Dp = 10.dp,
+    color: Color = Color.Unspecified,
+    overColor: Color = Color.Unspecified,
+    segments: Int = 0,
+    caption: (@Composable () -> Unit)? = null,
 ) {
+    val over = overColor.isSpecified && value > 1f
+    val fill = if (over) overColor else color.takeOrElse { PixaTheme.colors.primary }
+    if (caption == null) {
+        ProgressBar(value, modifier, height, fill, segments)
+        return
+    }
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(PixaTheme.spacing.xs)) {
+        ProgressBar(value, Modifier, height, fill, segments)
+        ProvideContentStyle(if (over) overColor else PixaTheme.colors.mutedForeground, PixaTheme.typography.caption) { caption() }
+    }
+}
+
+@Composable
+private fun ProgressBar(value: Float, modifier: Modifier, height: Dp, fill: Color, segments: Int) {
     val target = value.coerceIn(0f, 1f)
     val fraction by animateFloatAsState(target, PixaTheme.motion.state.spec())
+    if (segments > 0) {
+        val done = (target * segments).toInt()
+        Row(
+            modifier.fillMaxWidth().height(height).progressSemantics(target),
+            horizontalArrangement = Arrangement.spacedBy(PixaTheme.spacing.xs),
+        ) {
+            repeat(segments) { index ->
+                PixaSurface(
+                    Modifier.weight(1f).fillMaxHeight(),
+                    color = if (index < done) fill else PixaTheme.colors.muted,
+                    shape = PixaTheme.shapes.full,
+                    border = filledBorder(),
+                ) {}
+            }
+        }
+        return
+    }
     PixaSurface(
         modifier = modifier.fillMaxWidth().height(height).progressSemantics(target),
         color = PixaTheme.colors.muted,
@@ -42,7 +91,7 @@ public fun PixaProgress(
                 .fillMaxHeight()
                 // A bouncy style may overshoot; the bar itself must stay inside the track.
                 .fillMaxWidth(fraction.coerceIn(0f, 1f))
-                .background(PixaTheme.colors.primary, PixaTheme.shapes.full),
+                .background(fill, PixaTheme.shapes.full),
         )
     }
 }
