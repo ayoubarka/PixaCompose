@@ -1,0 +1,48 @@
+# Missing components (requests from apps)
+
+Gaps an app hit while building on PixaCompose, with the app-local stand-in it uses until the
+library has them. Each entry gives a suggested shape that fits `CLAUDE.md` (Pixa prefix, slots
+over parameters, no raw colours, built on `PixaSurface`) and the working stand-in to copy from,
+so it can be tested against a real screen.
+
+Nothing here is decided: apply "Add nothing until a real app needs it" to each entry.
+
+## From Petrilo, UI refresh (2026-12-08)
+
+The stand-ins are in the Petrilo repo (`PetriloApp-KMP`, branches `ui-refresh-step0` to
+`ui-refresh-step5`). Paths are under `shared/src/commonMain/kotlin/com/pixamob/petrilo/`.
+
+### Core (`:pixacompose`)
+
+| # | Gap | Suggested library shape | Petrilo stand-in | Used on | Notes |
+|---|---|---|---|---|---|
+| 1 | Content colour for a coloured fill, chosen by contrast | `Color.pixaContentOn(): Color`, light or dark content by WCAG ratio (4.5:1), the pair taken from the style | `contrastRatio()`, `onTint()` in `ui/components/Cards.kt` | Pet header, tint chips | No pet tint reaches 4.5:1 with white, so all headers use dark text |
+| 2 | `PixaChip` in a given colour | `color` on `PixaChip` (selected fill; unselected = soft fill of it), content from #1. Same exception `PixaCard` and `PixaButton` have | `TintChip` in `ui/components/Cards.kt` | Log chart period chips | |
+| 3 | Selected colour per value in `PixaRatingPicker` | `color: (Int) -> Color` instead of one `Color` | `RatingPicker` in `ui/components/Visuals.kt` | Mood sheet | Each mood face outlined in its own colour |
+| 4 | Icon size in `PixaIconTile` | Bigger default glyph (app uses 62% of the edge, library 50%) or `iconSize` on `PixaIconTileSize` | `glyphSize` in `ui/components/Visuals.kt` | Every icon tile | |
+| 5 | Icon tint on dark theme | `tintContent()` in `Tints.kt` lifts toward white on dark (app: 35%) as it darkens on light | `glyphTint()` in `ui/components/Cards.kt` | Every icon tile in dark | |
+| 6 | `PixaActionTile` label that never splits a word | Label fits its longest word: shrink just enough (app: to fit, minus 5%), up to two lines | `TileLabel` in `ui/components/Visuals.kt` | Add grid ("Temperature", "Toilettage") | Uses `BoxWithConstraints`, so the tile row must not ask for intrinsic height (that crashed) |
+| 7 | `PixaText(minLines)` | Pass through to `BasicText` | `TileLabel` measures and reserves the height | Reminder category row | Keeps fixed-width tiles in a scrolling row one height when some labels wrap |
+| 8 | Flat one-hue gradient surface | `brush` on `PixaSurface` (or `PixaCard(brush)`), content from #1 | `GradientCard` in `ui/components/Cards.kt` | Pet header, Pro hero | The lighter or darker end sits under the text |
+| 9 | Status tag, soft or solid | `PixaBadge` variant or `PixaTag(color, solid)`; text always says the status | `StatusChip` in `ui/components/Cards.kt` | Overdue card, reminder rows, value chips, vaccines "Due soon" | |
+| 10 | Goal bar with caption and over-goal state | `PixaProgress` linear with a caption slot and an over state (fills, changes colour, caption says "320 over") | `GoalBar` in `ui/components/Cards.kt` | Long medication courses | |
+| 11 | Segmented progress | `PixaProgress` with `segments: Int`, caption slot | `SegmentedBar` in `ui/components/Cards.kt` | Medication course ("Day 3 of 7") | Falls back to #10 past 14 segments |
+| 12 | Calendar with a custom day cell | `PixaCalendar(day = { date -> ... })` slot (fill, content, outline per day), selection optional | `MoodCalendar` in `ui/insights/MoodCalendar.kt` | Mood calendar | Grid of `PixaSurface` cells; month header with chevrons |
+| 13 | Day strip with coloured dots and a filled selected pill | On `PixaWeekStrip` (today it has one marked fill, a grown outlined selection, and swipes a week at a time): `dots: (LocalDate) -> List<Color>` (max 3), a filled selected pill, optional free scrolling over a date range | `DayStrip` in `ui/components/DayStrip.kt` | Reminders | Selected pill uses `foreground`/`background`, so it stands out in light and dark |
+
+### Charts (`:pixacompose-charts`)
+
+| # | Gap | Suggested shape | Petrilo stand-in | Used on | Notes |
+|---|---|---|---|---|---|
+| 14 | `PixaScatterChart` colour, and colour and size per dot | `color`, and `PixaChartPoint(x, y, size?, color?)` | None; a labelled "Severe" `PixaChartGuide.Band` in `TypeChart` (`ui/log/LogCards.kt`) | Symptom chart | Severity by size and colour isn't possible today; dots stay primary |
+| 15 | Direct label at the newest point | `labelLast: Boolean` (or a point-annotation slot) on line and bar charts | `latestGuide()` in `ui/log/LogCards.kt`: a `PixaChartGuide.Line` at the latest value with its label | Weight, food, mood charts | Works, but draws a full-width line; a guide label can sit over a dot |
+| 16 | Single-series overloads take no colour | `color` on `PixaLineChart(values)` and `PixaBarChart(values)` | Uses the series overload with one `PixaChartSeries(color = tint)` | Every log chart | Small convenience |
+
+### Probably app-only (the owner decides)
+
+- Doodle icon set and the five duotone mood faces (`ui/components/DoodleIcons.kt`): app art,
+  against the `PixaIcons` rule.
+- Card fills by meaning (`SoftCard`, `AlertCard`, `InkCard`, `FillCard` in `ui/components/Cards.kt`):
+  thin wrappers over `PixaCard(color, contentColor)` with Petrilo's own rules.
+- `StatCard`: close to `PixaStatTile`; Petrilo may switch to it.
+- Reminder rows by status (`ui/components/ReminderRow.kt`): built from `PixaListItem` and #9.
