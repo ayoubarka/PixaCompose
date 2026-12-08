@@ -59,7 +59,8 @@ The test for every change: a new style must never require editing a component.
   - Components: `color` on `PixaChip` and `PixaBadge` (new `Soft` variant); `selectedColor` per value on `PixaRatingPicker`; `iconSize` on `PixaIconTile` and `PixaActionTile`; `minLines` on `PixaText`; `PixaFitText`; `brush` on `PixaSurface` (static, `onClick`) and `PixaCard`; `color`, `overColor`, `segments` and `caption` on `PixaProgress`; `day` slot, `size`, `onMonthChange` and a nullable `onSelect` on `PixaCalendar`; `dots` and `fillSelected` on `PixaWeekStrip`.
   - Charts: `size` and `color` per `PixaChartPoint` and `color` on `PixaScatterChart`; `labelLast` on `PixaLineChart`; `color` on the one-series line and bar charts.
   - Every default keeps the old look, except dark-theme icon tiles (lifted on purpose). Showcase: `AccentsSection`; snapshots `sections/accents-*` and `sections/charts-*`.
-  - Not done: a free-scrolling day strip (`PixaWeekStrip` still pages a week), `labelLast` on bar charts, the tap marker also lists the `labelLast` point.
+  - Added after: `PixaDayStrip`, a free-scrolling day strip that keeps today (or the chosen day) centred.
+  - Not done: `labelLast` on bar charts, the tap marker also lists the `labelLast` point.
 - [ ] **6. Polish** - pixel-diff snapshot tests, docs site, 2.0.0 release.
 
 Waiting for an app to ask: translucent fills on `PixaSurface` (gradients came with 5h).

@@ -28,7 +28,7 @@ the showcase's `AccentsSection`). What was built, where it differs from the sugg
 | 9 | `PixaBadge(color)` and a `Soft` variant, rather than a new `PixaTag` |
 | 10, 11 | `PixaProgress(color, overColor, segments, caption)` |
 | 12 | `PixaCalendar(day = { PixaCalendarDay -> }, size, onMonthChange)`, `onSelect` nullable |
-| 13 | `PixaWeekStrip(dots, fillSelected)`; still pages a week at a time (no free scrolling) |
+| 13 | `PixaWeekStrip(dots, fillSelected)`, and `PixaDayStrip` for the free-scrolling strip with today centred |
 | 14 | `PixaChartPoint(x, y, size, color)`, `PixaScatterChart(color)` |
 | 15 | `PixaLineChart(labelLast)`: a larger dot with the value at each series' end; not on bars |
 | 16 | `color` on the one-series `PixaLineChart` and `PixaBarChart` |

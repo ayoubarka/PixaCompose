@@ -21,6 +21,7 @@ import com.pixamob.pixacompose.components.PixaCalendar
 import com.pixamob.pixacompose.components.PixaCalendarSize
 import com.pixamob.pixacompose.components.PixaCard
 import com.pixamob.pixacompose.components.PixaChip
+import com.pixamob.pixacompose.components.PixaDayStrip
 import com.pixamob.pixacompose.components.PixaFitText
 import com.pixamob.pixacompose.components.PixaProgress
 import com.pixamob.pixacompose.components.PixaRatingFace
@@ -133,6 +134,23 @@ fun AccentsSection() {
                 7 -> listOf(colors.destructive)
                 10 -> listOf(colors.category(0), colors.category(2))
                 14 -> listOf(colors.category(1), colors.category(3), colors.category(4))
+                else -> emptyList()
+            }
+        },
+    )
+
+    PixaText("Day strip, today in the middle", style = PixaTheme.typography.h3)
+    var day by remember { mutableStateOf<LocalDate?>(null) }
+    PixaDayStrip(
+        selected = day,
+        // A second tap on the chosen day clears it, and today glides back to the middle.
+        onSelect = { day = if (it == day) null else it },
+        today = today,
+        color = colors.category(1),
+        dots = { date ->
+            when (date.day) {
+                8 -> listOf(colors.destructive)
+                10 -> listOf(colors.category(0), colors.category(2))
                 else -> emptyList()
             }
         },

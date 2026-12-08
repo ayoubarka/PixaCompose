@@ -24,7 +24,7 @@ import kotlin.test.assertTrue
  */
 class SectionSnapshotTest {
     private val sections: List<Triple<String, Int, @Composable () -> Unit>> = listOf(
-        Triple("accents", 2750, { AccentsSection() }),
+        Triple("accents", 2900, { AccentsSection() }),
         Triple("charts", 6400, { ChartsSection() }),
         Triple("bento", 1500, { BentoSection() }),
         Triple("data", 1300, { DataSection() }),

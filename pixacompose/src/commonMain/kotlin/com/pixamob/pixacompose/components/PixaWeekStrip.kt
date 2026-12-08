@@ -148,11 +148,11 @@ public fun PixaWeekStrip(
     }
 }
 
-private const val MaxDots = 3
+internal const val MaxDots = 3
 private val DotSize = 6.dp
 
 @Composable
-private fun DayDots(colors: List<Color>) {
+internal fun DayDots(colors: List<Color>) {
     Row(horizontalArrangement = Arrangement.spacedBy(DotSize / 2)) {
         // An empty day keeps the row's height, so its pill lines up with the others.
         if (colors.isEmpty()) Box(Modifier.size(DotSize))
