@@ -1,5 +1,6 @@
 package com.pixamob.pixacompose.charts
 
+import androidx.compose.ui.graphics.Color
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -28,9 +29,11 @@ public fun PixaBarChart(
     visiblePoints: Int? = null,
     formatValue: (Double) -> String = ::plainNumber,
     interactive: Boolean = true,
+    /** The bars' colour; the primary colour when unspecified. */
+    color: Color = Color.Unspecified,
 ) {
     PixaBarChart(
-        series = remember(values) { listOf(PixaChartSeries(values)) },
+        series = remember(values, color) { listOf(PixaChartSeries(values, color = color)) },
         modifier = modifier, labels = labels, barWidth = barWidth, showValues = showValues,
         guides = guides, visiblePoints = visiblePoints, formatValue = formatValue, interactive = interactive,
     )

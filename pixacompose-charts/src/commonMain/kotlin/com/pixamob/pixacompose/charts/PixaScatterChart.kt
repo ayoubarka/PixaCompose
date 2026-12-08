@@ -1,5 +1,10 @@
 package com.pixamob.pixacompose.charts
 
+import com.patrykandpatrick.vico.compose.common.data.ExtraStore
+import com.patrykandpatrick.vico.compose.common.component.ShapeComponent
+import androidx.compose.ui.unit.isSpecified
+import androidx.compose.ui.graphics.isSpecified
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -29,6 +34,8 @@ public fun PixaScatterChart(
     labels: List<String> = emptyList(),
     fittedYAxis: Boolean = false,
     dotSize: Dp = 8.dp,
+    /** The dots' colour; the primary colour when unspecified. Each [PixaChartPoint] may set its own. */
+    color: Color = Color.Unspecified,
     guides: List<PixaChartGuide> = emptyList(),
     visiblePoints: Int? = null,
     formatValue: (Double) -> String = ::plainNumber,
@@ -37,14 +44,24 @@ public fun PixaScatterChart(
     val fitted = remember(points, guides, fittedYAxis) {
         if (fittedYAxis) FittedRange.of(points.map { it.y } + guides.guideValues()) else null
     }
+    val dotColor = color.takeOrElse { PixaTheme.colors.primary }
     val dot = LineCartesianLayer.Point(
-        rememberShapeComponent(fill = Fill(PixaTheme.colors.primary), shape = CircleShape),
+        rememberShapeComponent(fill = Fill(dotColor), shape = CircleShape),
         dotSize,
     )
+    // Dots that set their own size or colour, found by their position.
+    val styled = remember(points, dotColor, dotSize) {
+        points.filter { it.size.isSpecified || it.color.isSpecified }.associate { point ->
+            (point.x.toDouble() to point.y.toDouble()) to LineCartesianLayer.Point(
+                ShapeComponent(Fill(point.color.takeOrElse { dotColor }), CircleShape),
+                if (point.size.isSpecified) point.size else dotSize,
+            )
+        }
+    }
     val line = LineCartesianLayer.rememberLine(
         fill = remember { LineCartesianLayer.LineFill.single(Fill(Color.Transparent)) },
         areaFill = null,
-        pointProvider = remember(dot) { LineCartesianLayer.PointProvider.single(dot) },
+        pointProvider = remember(dot, styled) { if (styled.isEmpty()) LineCartesianLayer.PointProvider.single(dot) else StyledPoints(styled, dot) },
     )
     val layer = rememberLineCartesianLayer(
         LineCartesianLayer.LineProvider.series(line),
@@ -65,4 +82,19 @@ public fun PixaScatterChart(
         listOf(layer), model, labels, modifier, formatValue,
         yStep = fitted?.step, guides = guides, visiblePoints = visiblePoints,
     )
+}
+
+/** Each dot's own point where it set one, the chart's dot elsewhere. */
+private class StyledPoints(
+    private val styled: Map<Pair<Double, Double>, LineCartesianLayer.Point>,
+    private val default: LineCartesianLayer.Point,
+) : LineCartesianLayer.PointProvider {
+    override fun getPoint(entry: LineCartesianLayerModel.Entry, seriesIndex: Int, extraStore: ExtraStore): LineCartesianLayer.Point =
+        styled[entry.x to entry.y] ?: default
+
+    override fun getLargestPoint(extraStore: ExtraStore): LineCartesianLayer.Point =
+        (styled.values + default).maxBy { it.size.value }
+
+    override fun equals(other: Any?): Boolean = other is StyledPoints && other.styled == styled && other.default == default
+    override fun hashCode(): Int = 31 * styled.hashCode() + default.hashCode()
 }

@@ -46,12 +46,15 @@ public fun PixaLineChart(
     visiblePoints: Int? = null,
     formatValue: (Double) -> String = ::plainNumber,
     interactive: Boolean = true,
+    /** The line's colour; the primary colour when unspecified. */
+    color: Color = Color.Unspecified,
+    labelLast: Boolean = false,
 ) {
     PixaLineChart(
-        series = remember(values) { listOf(PixaChartSeries(values)) },
+        series = remember(values, color) { listOf(PixaChartSeries(values, color = color)) },
         modifier = modifier, labels = labels, smooth = smooth, fittedYAxis = fittedYAxis, drawIn = drawIn,
         area = area, showPoints = showPoints, showValues = showValues, guides = guides,
-        visiblePoints = visiblePoints, formatValue = formatValue, interactive = interactive,
+        visiblePoints = visiblePoints, formatValue = formatValue, interactive = interactive, labelLast = labelLast,
     )
 }
 
@@ -68,6 +71,8 @@ public fun PixaLineChart(
  * pinch zooms. Null fits every point.
  * @param interactive false draws a picture only (no marker, no hold on sideways drags), for a
  * chart inside a pager or a tappable card.
+ * @param labelLast marks each series' newest value with a larger dot and writes the value over
+ * it, so the latest reading is named on the chart itself.
  */
 @Composable
 @JvmName("PixaLineChartOfSeries")
@@ -85,6 +90,7 @@ public fun PixaLineChart(
     visiblePoints: Int? = null,
     formatValue: (Double) -> String = ::plainNumber,
     interactive: Boolean = true,
+    labelLast: Boolean = false,
 ) {
     val shown = series.filter { it.values.isNotEmpty() }
     if (shown.isEmpty()) return
@@ -94,12 +100,19 @@ public fun PixaLineChart(
     val lines = shown.mapIndexed { index, item ->
         lineOf(seriesColor(item.color, index, shown.size), item.dashed, smooth, area, showPoints, showValues, formatValue)
     }
+    // labelLast: one more series per line holding only its newest value, drawn as a labelled dot.
+    val lastLines = if (labelLast) shown.mapIndexed { index, item -> lastPointOf(seriesColor(item.color, index, shown.size), formatValue) } else emptyList()
     val layer = rememberLineCartesianLayer(
-        LineCartesianLayer.LineProvider.series(lines),
-        rangeProvider = fitted ?: if (showValues) Headroom else remember { CartesianLayerRangeProvider.auto() },
+        LineCartesianLayer.LineProvider.series(lines + lastLines),
+        rangeProvider = fitted ?: if (showValues || labelLast) Headroom else remember { CartesianLayerRangeProvider.auto() },
     )
-    val model = remember(shown) {
-        CartesianChartModel(LineCartesianLayerModel.build { shown.forEach { series(it.values) } })
+    val model = remember(shown, labelLast) {
+        CartesianChartModel(
+            LineCartesianLayerModel.build {
+                shown.forEach { series(it.values) }
+                if (labelLast) shown.forEach { series(x = listOf(it.values.lastIndex), y = listOf(it.values.last())) }
+            },
+        )
     }
     val reveal = if (drawIn) drawInModifier(shown) else Modifier
     ChartFrame(
@@ -134,6 +147,21 @@ private fun lineOf(
         dataLabelValueFormatter = valueFormatter(formatValue),
     )
 }
+
+/** A series' newest value: no line, a larger dot in its colour and the value written over it. */
+@Composable
+private fun lastPointOf(color: Color, formatValue: (Double) -> String): LineCartesianLayer.Line {
+    val dot = rememberShapeComponent(fill = Fill(color), shape = CircleShape)
+    return LineCartesianLayer.rememberLine(
+        fill = remember { LineCartesianLayer.LineFill.single(Fill(Color.Transparent)) },
+        areaFill = null,
+        pointProvider = remember(dot) { LineCartesianLayer.PointProvider.single(LineCartesianLayer.Point(dot, LastPointSize)) },
+        dataLabel = valueLabel(),
+        dataLabelValueFormatter = valueFormatter(formatValue),
+    )
+}
+
+private val LastPointSize = 10.dp
 
 /** The values guides sit at, so a fitted axis keeps them in view. */
 internal fun List<PixaChartGuide>.guideValues(): List<Number> = flatMap { guide ->
