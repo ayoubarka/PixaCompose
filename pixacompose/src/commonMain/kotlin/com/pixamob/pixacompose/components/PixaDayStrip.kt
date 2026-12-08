@@ -34,7 +34,6 @@ import androidx.compose.ui.unit.dp
 import com.pixamob.pixacompose.primitives.PixaSurface
 import com.pixamob.pixacompose.primitives.PixaText
 import com.pixamob.pixacompose.theme.PixaTheme
-import com.pixamob.pixacompose.theme.pixaContentOn
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.isoDayNumber
@@ -43,9 +42,10 @@ import kotlinx.datetime.plus
 
 /**
  * A row of day tiles that scrolls freely over [daysBefore] days before [today] and [daysAfter]
- * after it: the weekday over the date, up to three [dots] under it. The [selected] day is filled
- * with [color] (content picked by contrast); [today], when not selected, is outlined in it; other
- * days sit on a soft fill of it.
+ * after it: the weekday over the date, up to three [dots] under it. The [selected] day sits on
+ * [selectedColor] (a soft fill of [color] by default) with its text and outline in [color];
+ * [today], when not selected, is outlined in [color]; other days sit on [tileColor], the card
+ * colour, with the container outline.
  *
  * It opens with the selected day, or today when nothing is selected, centred on screen, and a
  * tap or a new [selected] glides that day to the centre. Clearing [selected] brings today back
@@ -64,6 +64,8 @@ public fun PixaDayStrip(
     daysBefore: Int = 30,
     daysAfter: Int = 60,
     color: Color = Color.Unspecified,
+    tileColor: Color = PixaTheme.colors.card,
+    selectedColor: Color = Color.Unspecified,
     labels: PixaDateLabels = PixaDateLabels.English,
     dots: (LocalDate) -> List<Color> = { emptyList() },
     description: ((LocalDate) -> String)? = null,
@@ -103,6 +105,8 @@ public fun PixaDayStrip(
                 isSelected = day == selected,
                 isToday = day == today,
                 accent = accent,
+                tileColor = tileColor,
+                selectedColor = selectedColor,
                 labels = labels,
                 dots = if (anyDots) dots(day).take(MaxDots) else null,
                 spoken = description?.invoke(day) ?: "${day.day} ${labels.months[day.month.number - 1]} ${day.year}",
@@ -118,14 +122,16 @@ private fun DayTile(
     isSelected: Boolean,
     isToday: Boolean,
     accent: Color,
+    tileColor: Color,
+    selectedColor: Color,
     labels: PixaDateLabels,
     dots: List<Color>?,
     spoken: String,
     onClick: () -> Unit,
 ) {
     val colors = PixaTheme.colors
-    val fill = if (isSelected) accent else tintFill(accent)
-    val ink = if (isSelected) accent.pixaContentOn() else colors.foreground
+    val fill = if (isSelected) selectedColor.takeOrElse { tintFill(accent) } else tileColor
+    val ink = if (isSelected) tintContent(accent) else colors.cardForeground
     PixaSurface(
         selected = isSelected,
         onClick = onClick,
@@ -134,7 +140,7 @@ private fun DayTile(
         color = fill,
         contentColor = ink,
         shape = PixaTheme.shapes.lg,
-        border = if (isToday && !isSelected) selectedBorder(accent) else filledBorder(),
+        border = if (isSelected || isToday) selectedBorder(accent) else containerBorder(),
     ) {
         Column(
             Modifier.fillMaxWidth().padding(vertical = PixaTheme.spacing.md),
