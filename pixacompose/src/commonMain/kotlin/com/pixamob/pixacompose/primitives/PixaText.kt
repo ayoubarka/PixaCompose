@@ -28,6 +28,8 @@ public fun PixaText(
     textAlign: TextAlign? = null,
     maxLines: Int = Int.MAX_VALUE,
     overflow: TextOverflow = TextOverflow.Clip,
+    /** Keeps at least this many lines of height, so texts in a row line up when some wrap. */
+    minLines: Int = 1,
 ) {
     val resolvedColor = color.takeOrElse { style.color.takeOrElse { LocalPixaContentColor.current } }
     BasicText(
@@ -35,6 +37,7 @@ public fun PixaText(
         modifier = modifier,
         style = style.merge(color = resolvedColor, textAlign = textAlign ?: TextAlign.Unspecified),
         maxLines = maxLines,
+        minLines = minLines,
         overflow = overflow,
     )
 }

@@ -33,7 +33,8 @@ private const val SelectedRatingScale = 1.1f
 /**
  * A row of square buttons for a rating from 1 to [max], such as mood or severity. Each button
  * shows [item] for its value: the number by default, or a [PixaRatingFace] for a mood scale.
- * [value] 0 means nothing is chosen yet.
+ * [value] 0 means nothing is chosen yet. [selectedColor] gives the chosen button its fill and
+ * outline: [color] for every value by default, or one colour per value, such as a mood scale.
  *
  * ```
  * PixaRatingPicker(mood, { mood = it }, Modifier.fillMaxWidth()) { PixaRatingFace(it) }
@@ -46,6 +47,7 @@ public fun PixaRatingPicker(
     modifier: Modifier = Modifier,
     max: Int = 5,
     color: Color = PixaTheme.colors.primary,
+    selectedColor: (value: Int) -> Color = { color },
     enabled: Boolean = true,
     item: @Composable (value: Int) -> Unit = { PixaText("$it") },
 ) {
@@ -53,6 +55,7 @@ public fun PixaRatingPicker(
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(PixaTheme.spacing.sm)) {
         for (step in 1..max) {
             val selected = value == step
+            val accent = selectedColor(step)
             val scale by animateFloatAsState(if (selected) SelectedRatingScale else 1f, PixaTheme.motion.state.spec())
             PixaSurface(
                 selected = selected,
@@ -64,14 +67,14 @@ public fun PixaRatingPicker(
                     .semantics { contentDescription = "$step of $max" },
                 enabled = enabled,
                 role = Role.RadioButton,
-                color = if (selected) tintFill(color) else colors.card,
-                contentColor = if (selected) color else colors.cardForeground,
+                color = if (selected) tintFill(accent) else colors.card,
+                contentColor = if (selected) accent else colors.cardForeground,
                 shape = PixaTheme.shapes.md,
-                border = if (selected) selectedBorder(color) else outlinedBorder(),
+                border = if (selected) selectedBorder(accent) else outlinedBorder(),
                 shadow = PixaTheme.decoration.controlShadow,
                 contentAlignment = Alignment.Center,
             ) {
-                ProvideContentStyle(if (selected) color else colors.cardForeground, PixaTheme.typography.h2) { item(step) }
+                ProvideContentStyle(if (selected) accent else colors.cardForeground, PixaTheme.typography.h2) { item(step) }
             }
         }
     }

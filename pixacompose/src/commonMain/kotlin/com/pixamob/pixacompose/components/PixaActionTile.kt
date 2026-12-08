@@ -1,5 +1,6 @@
 package com.pixamob.pixacompose.components
 
+import androidx.compose.ui.unit.Dp
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxScope
@@ -24,9 +25,10 @@ internal const val SelectedTileScale: Float = 1.04f
  * A tappable [PixaIconTile] with a short label under it, for a grid of quick actions or a
  * picker of types. With [selected] set it works as one option of many: it takes a fill and an
  * outline of [color]. Keep [onClick]'s action and the label short; the icon carries the meaning.
+ * For a label that may meet a long word, such as in another language, use [PixaFitText].
  *
  * ```
- * PixaActionTile(onClick = { }, color = foodColor, label = { PixaText("Food") }) {
+ * PixaActionTile(onClick = { }, color = foodColor, label = { PixaFitText("Food") }) {
  *     PixaIcon(AppIcons.Bowl, contentDescription = null)
  * }
  * ```
@@ -38,6 +40,8 @@ public fun PixaActionTile(
     color: Color = PixaTheme.colors.primary,
     selected: Boolean = false,
     enabled: Boolean = true,
+    /** Size of the icon inside the tile; see [PixaIconTile]. */
+    iconSize: Dp = PixaIconTileSize.Md.iconSize,
     label: @Composable () -> Unit,
     icon: @Composable BoxScope.() -> Unit,
 ) {
@@ -62,7 +66,7 @@ public fun PixaActionTile(
             verticalArrangement = Arrangement.spacedBy(spacing.sm),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            PixaIconTile(color = color, content = icon)
+            PixaIconTile(color = color, iconSize = iconSize, content = icon)
             val style = PixaTheme.typography.caption.copy(textAlign = TextAlign.Center)
             ProvideContentStyle(colors.cardForeground, style) { label() }
         }

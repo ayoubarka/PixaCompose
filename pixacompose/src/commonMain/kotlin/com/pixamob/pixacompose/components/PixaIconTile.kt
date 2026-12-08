@@ -23,7 +23,8 @@ public enum class PixaIconTileSize(internal val edge: Dp, internal val iconSize:
 /**
  * An icon on a soft square of its own color, to mark a kind of thing: a category, a log type,
  * a list row. The icon is drawn in [color] on a faint fill of it; on a light theme the icon is
- * a darker shade of [color] so it stays readable.
+ * a darker shade of [color] so it stays readable. [iconSize] is the size icons inside take by
+ * default, half the tile's edge unless set.
  *
  * ```
  * PixaIconTile(color = categoryColor) { PixaIcon(AppIcons.Pill, contentDescription = null) }
@@ -34,6 +35,7 @@ public fun PixaIconTile(
     modifier: Modifier = Modifier,
     color: Color = PixaTheme.colors.primary,
     size: PixaIconTileSize = PixaIconTileSize.Md,
+    iconSize: Dp = size.iconSize,
     content: @Composable BoxScope.() -> Unit,
 ) {
     PixaSurface(
@@ -45,7 +47,7 @@ public fun PixaIconTile(
         contentAlignment = Alignment.Center,
     ) {
         ProvideContentStyle(tintContent(color), PixaTheme.typography.label) {
-            ProvideIconSize(size.iconSize) { content() }
+            ProvideIconSize(iconSize) { content() }
         }
     }
 }
