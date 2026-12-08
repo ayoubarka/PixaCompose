@@ -1,5 +1,6 @@
 package com.pixamob.pixacompose.primitives
 
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -57,10 +58,12 @@ public fun PixaSurface(
     /** Draws the focus ring; for components that track focus themselves, such as text fields. */
     focused: Boolean = false,
     contentAlignment: Alignment = Alignment.TopStart,
+    /** Painted over [color], such as a flat gradient of one hue; pair it with a [contentColor] that reads on it. */
+    brush: Brush? = null,
     content: @Composable BoxScope.() -> Unit,
 ) {
     Box(
-        modifier = modifier.surface(color, shape, border, shadow, PressEffect.None, focused) { 0f },
+        modifier = modifier.surface(color, shape, border, shadow, PressEffect.None, focused, brush = brush) { 0f },
         contentAlignment = contentAlignment,
     ) {
         ProvideContentStyle(contentColor) { content() }
@@ -88,6 +91,8 @@ public fun PixaSurface(
     interactionSource: MutableInteractionSource? = null,
     contentAlignment: Alignment = Alignment.TopStart,
     loadingColor: Color = Color.Unspecified,
+    /** Painted over [color]; see the static [PixaSurface]. */
+    brush: Brush? = null,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val source = interactionSource ?: remember { MutableInteractionSource() }
@@ -96,6 +101,7 @@ public fun PixaSurface(
         Modifier.clickable(source, indication = null, enabled = enabled, role = role, onClick = onClick),
         color, contentColor, shape, border, shadow, press, contentAlignment, content,
         overlay = if (loadingColor.isSpecified) Modifier.loadingBorder(shape, loadingColor) else Modifier,
+        brush = brush,
     )
 }
 
@@ -166,6 +172,7 @@ private fun InteractiveSurface(
     contentAlignment: Alignment,
     content: @Composable BoxScope.() -> Unit,
     overlay: Modifier = Modifier,
+    brush: Brush? = null,
 ) {
     val pressed by source.collectIsPressedAsState()
     val focused by source.collectIsFocusedAsState()
@@ -178,7 +185,7 @@ private fun InteractiveSurface(
         modifier = Modifier.minimumTouchTarget().then(modifier)
             // Disabled surfaces are flat: the alpha layer clips to bounds, which would cut a shadow.
             .graphicsLayer { alpha = if (enabled) 1f else DisabledAlpha }
-            .surface(color, shape, border, if (enabled) shadow else PixaShadow.None, press, focused, overlay) { pressFraction }
+            .surface(color, shape, border, if (enabled) shadow else PixaShadow.None, press, focused, overlay, brush) { pressFraction }
             .then(interaction),
         contentAlignment = contentAlignment,
     ) {
@@ -196,6 +203,7 @@ private fun Modifier.surface(
     focused: Boolean,
     /** Drawn over the fill and the border, and moved by the press effect with them. */
     overlay: Modifier = Modifier,
+    brush: Brush? = null,
     pressFraction: () -> Float,
 ): Modifier {
     val focusRing = PixaTheme.decoration.focusRing
@@ -260,6 +268,7 @@ private fun Modifier.surface(
         .then(ring)
         .then(overlay)
         .background(color, shape)
+        .then(if (brush != null) Modifier.background(brush, shape) else Modifier)
         .then(if (border != null && border.width.value > 0f) Modifier.border(border.width, border.color, shape) else Modifier)
         .clip(shape)
 }

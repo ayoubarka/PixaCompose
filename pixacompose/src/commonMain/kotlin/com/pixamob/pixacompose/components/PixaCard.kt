@@ -1,5 +1,6 @@
 package com.pixamob.pixacompose.components
 
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
@@ -26,6 +27,8 @@ public fun PixaCard(
     contentPadding: PaddingValues = PaddingValues(PixaTheme.spacing.lg),
     onClick: (() -> Unit)? = null,
     enabled: Boolean = true,
+    /** Painted over [color], such as a flat one-hue gradient; set a [contentColor] that reads on it. */
+    brush: Brush? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val inner: @Composable BoxScope.() -> Unit = {
@@ -47,6 +50,7 @@ public fun PixaCard(
             contentColor = contentColor,
             border = border,
             shadow = shadow,
+            brush = brush,
             content = inner,
         )
     } else {
@@ -56,6 +60,7 @@ public fun PixaCard(
             contentColor = contentColor,
             border = border,
             shadow = shadow,
+            brush = brush,
             content = inner,
         )
     }
