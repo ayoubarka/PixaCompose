@@ -71,6 +71,14 @@ val flat = base.copy(
 )
 ```
 
+Content on an app's own colour: `color.pixaContentOn()` gives the theme's light or dark content
+colour for text and icons on that fill, light when it reaches 4.5:1 (`PixaMinTextContrast`),
+dark otherwise. `pixaContrastRatio(a, b)` gives the WCAG ratio between two colours.
+
+```kotlin
+PixaCard(color = petColor, contentColor = petColor.pixaContentOn()) { PixaText(pet.name) }
+```
+
 Touch targets: tappable controls smaller than 48dp reserve 48dp around themselves. Provide
 `LocalPixaMinimumTouchTarget` with another value (or `0.dp`) to change that for a subtree.
 
@@ -86,31 +94,33 @@ Trailing lambdas are content slots.
 
 | Component | Use |
 |---|---|
-| `PixaText(text, style, color, textAlign, maxLines, overflow)` | All text. Takes the surrounding content color by default. |
+| `PixaText(text, style, color, textAlign, maxLines, overflow, minLines)` | All text. Takes the surrounding content color by default. `minLines` keeps that many lines of height, so texts in a row line up. |
 | `PixaIcon(imageVector or painter, contentDescription, tint, size)` | Icons. `PixaIcons` has only Check, Close, Plus, Minus and three chevrons; bring the app's own icon set. |
-| `PixaSurface(...)` | Fill, border, shadow, press feedback. Four forms: static, `onClick`, `checked`/`onCheckedChange`, `selected`/`onClick`. Build custom tappable things on this. The `onClick` form takes `loadingColor` to run a busy light around its edge. |
+| `PixaSurface(...)` | Fill, border, shadow, press feedback. Four forms: static, `onClick`, `checked`/`onCheckedChange`, `selected`/`onClick`. Build custom tappable things on this. The `onClick` form takes `loadingColor` to run a busy light around its edge. The static and `onClick` forms take `brush`, painted over `color` (a flat one-hue gradient). |
 
 ### Actions and display (`components`)
 
 | Component | Use |
 |---|---|
 | `PixaButton(onClick, variant, size, loading, color, contentColor) { }` | Variants: Primary, Secondary, Outline, Ghost, Destructive. Sizes: Sm, Md, Lg. Put an icon in the content for an icon button. `loading = true` runs a light around the edge and ignores taps; the label stays. `color`/`contentColor` override the fill for brand buttons. |
-| `PixaCard(color, contentColor, contentPadding) { }` | Container. Pass a color for colored tiles; a bento layout is cards in rows and columns. Its outline follows `decoration.containerBorderWidth` (see Theme for flat cards). |
+| `PixaCard(color, contentColor, contentPadding, brush) { }` | Container. Pass a color for colored tiles, and `brush` for a gradient (set `contentColor`, e.g. `pixaContentOn()`); a bento layout is cards in rows and columns. Its outline follows `decoration.containerBorderWidth` (see Theme for flat cards). |
 | `PixaListItem(onClick, leading, trailing, supporting) { headline }` | One row of a list or settings screen. |
-| `PixaBadge(variant) { }` | Small status label. |
-| `PixaChip(selected, onClick) { }` | Filter or date-strip pill. |
+| `PixaBadge(variant, color) { }` | Small status label. Variants: Primary, Secondary, Outline, Destructive, Soft (faint fill, text in the colour). `color` gives Primary and Soft an app accent; the text should still say the status. |
+| `PixaChip(selected, onClick, color) { }` | Filter or date-strip pill. `color` makes a category chip: filled when selected (content by `pixaContentOn`), a soft fill of it when not. |
 | `PixaAvatar(size, color, contentColor, ringColor, ringWidth, selected, onClick, contentDescription) { }` | Round frame for initials, an icon or `PixaImage`. Sizes: Sm, Md, Lg, Xl; `Modifier.size` overrides the edge. `ringColor` draws a ring with a gap; `selected = false` thins it to a hairline. `onClick` makes it tappable. |
 | `PixaAvatarRow(items, selected, onSelect, onAdd, addLabel, avatarSize, label = { item -> }) { item, current -> avatar }` | Scrolling row of avatars with a label under each, the selected one ringed, and an optional "add" entry at the end. |
-| `PixaIconTile(color, size) { icon }` | Icon on a soft square of its own color, for categories and list rows. Sizes: Sm, Md, Lg, Xl. |
-| `PixaActionTile(onClick, color, selected, label = { }) { icon }` | Tappable icon tile with a label under it: quick actions, or a type picker with `selected`. |
+| `PixaIconTile(color, size, iconSize) { icon }` | Icon on a soft square of its own color, for categories and list rows. Sizes: Sm, Md, Lg, Xl; `iconSize` overrides the icon (half the edge by default). On a dark theme the icon is lifted toward the foreground so dark accents read. |
+| `PixaActionTile(onClick, color, selected, iconSize, label = { }) { icon }` | Tappable icon tile with a label under it: quick actions, or a type picker with `selected`. Use `PixaFitText` as the label when it may meet a long word. |
+| `PixaFitText(text, style, maxLines, minLines)` | A short label that wraps between words and shrinks to fit its longest word instead of splitting it ("Temperature", "Toilettage"). Measures its space, so not inside an intrinsic-size row. |
 | `PixaFab(onClick, size) { icon }` | Round floating button for the screen's main action; place it with `Modifier.align`. Sizes: Md, Lg. |
 | `PixaEmptyState(picture, message, action) { title }` | Picture, title, message and one action, centered. No background; wrap it in a `PixaCard` to frame it. |
 | `PixaAlert(variant, icon, title) { }` | Inline message. Variants: Default, Destructive. |
 | `PixaSeparator(orientation)` | Divider line. |
 | `PixaSkeleton(shape)` | Loading placeholder; size it with the modifier. |
 | `PixaSpinner(size, strokeWidth, color)` | Loading of unknown length; works inside a button. |
-| `PixaProgress(value)` / `PixaCircularProgress(value, size, strokeWidth, color) { }` | Known progress, 0..1. The ring has a center slot; `color` tints it (primary by default), e.g. `colors.category(i)`. |
+| `PixaProgress(value, color, overColor, segments, caption)` / `PixaCircularProgress(value, size, strokeWidth, color) { }` | Known progress, 0..1. The bar takes `color`, `overColor` (a value past 1 fills the bar and caption in it: over a goal), `segments` (separate steps, such as a course's days) and a `caption` slot that says the progress in words. The ring has a center slot; `color` tints it (primary by default), e.g. `colors.category(i)`. |
 | `PixaPageDots(count, current, contentDescription)` | Pager indicator. |
+| `PixaWeekStrip(days, today, marked, selected, onSelect, labels, onPrevious, onNext, dots, fillSelected)` | A week of day pills. `dots = { day -> colors }` puts up to three dots under a date (that day's reminders); `fillSelected` fills the selected day with the foreground colour instead of outlining it. |
 | `PixaStepper(steps, current)` | Numbered steps of a flow. |
 | `PixaTimeline(steps, current, indicator) { index -> }` | Vertical stepper: a dot and line per step with content beside it. Steps before `current` are done, `current` is outlined, later ones muted; pass `current = steps` when all are done. `indicator` replaces the check/number in a dot. |
 | `PixaAccordionItem(expanded, onExpandedChange, title) { }` | Collapsible section. |
@@ -125,7 +135,7 @@ Trailing lambdas are content slots.
 | `PixaCodeInput(value, onValueChange, length)` | Verification code boxes, digits only. |
 | `PixaCheckbox(checked, onCheckedChange, contentDescription)` / `PixaSwitch(checked, onCheckedChange)` / `PixaRadioButton(selected, onClick)` | Toggles. They have no label; put a `PixaText` next to them. |
 | `PixaSlider(value, onValueChange, valueRange, valueLabel)` | `valueLabel` shows a bubble above the thumb while touched. |
-| `PixaRatingPicker(value, onValueChange, max, color) { value -> }` | Row of square buttons for 1..`max`. Numbers by default; pass `{ PixaRatingFace(it) }` for faces. |
+| `PixaRatingPicker(value, onValueChange, max, color, selectedColor) { value -> }` | Row of square buttons for 1..`max`. Numbers by default; pass `{ PixaRatingFace(it) }` for faces. `selectedColor = { value -> }` gives each value its own selected colour (a mood scale). |
 | `PixaSelect(expanded, onExpandedChange, value = { }) { PixaMenuItem... }` | Field that opens a menu. |
 
 ### Navigation
@@ -157,15 +167,15 @@ All take `visible` and `onDismissRequest` and stay composed so they can animate 
 | Component | Module | Use |
 |---|---|---|
 | `PixaImage(model, contentDescription, shape, contentScale, placeholder, error)` | `pixacompose-media` | URL, file or bytes. It has no size of its own; give it one. |
-| `PixaLineChart(values, labels, smooth, fittedYAxis, drawIn)` / `PixaBarChart(values, labels, barWidth)` | `pixacompose-charts` | One series. Touch or slide a finger across to show the value nearest it; the value stays after release, and a tap on the same point hides it. A sideways slide, or a slide after a long press, keeps a scrolling screen still; a drag that starts vertically scrolls it. `fittedYAxis` fits the axis to the values instead of starting at 0; `drawIn` draws the line in from the left. |
+| `PixaLineChart(values, labels, smooth, fittedYAxis, drawIn, color, labelLast)` / `PixaBarChart(values, labels, barWidth, color)` | `pixacompose-charts` | One series, in `color` (primary by default). `labelLast` (line, also on the series form) marks each series' newest value with a larger dot and writes it there. Touch or slide a finger across to show the value nearest it; the value stays after release, and a tap on the same point hides it. A sideways slide, or a slide after a long press, keeps a scrolling screen still; a drag that starts vertically scrolls it. `fittedYAxis` fits the axis to the values instead of starting at 0; `drawIn` draws the line in from the left. |
 | `PixaLineChart(series, …)` / `PixaBarChart(series, stacked, …)` | `pixacompose-charts` | Several `PixaChartSeries` (name, color, `dashed`), colored by the style's category hues unless set. Bars sit side by side or `stacked`. Both, and the one-series forms, take `showValues`, `guides` (`PixaChartGuide.Line` for a goal, `.Band` for a range) and `visiblePoints` (scroll and pinch through longer data); the line also takes `area` and `showPoints`. |
-| `PixaScatterChart(points, labels, fittedYAxis, dotSize, guides, visiblePoints)` | `pixacompose-charts` | `PixaChartPoint(x, y)` dots; several may share an x (readings logged a few times a day). |
+| `PixaScatterChart(points, labels, fittedYAxis, dotSize, color, guides, visiblePoints)` | `pixacompose-charts` | `PixaChartPoint(x, y, size, color)` dots; several may share an x (readings logged a few times a day). A point's own `size` and `color` carry a second cue, such as larger, redder dots for severe symptoms. |
 | `PixaComboChart(bars, lines, separateAxes)` | `pixacompose-charts` | Bars and lines over the same x positions; `separateAxes` measures the lines on their own, fitted axis at the end. |
 | `PixaCandlestickChart(candles)` | `pixacompose-charts` | `PixaCandle(open, close, low, high)` per period; rises in the success color, falls in the destructive one. |
 | `PixaPieChart(values, colors, donut, showValues) { center }` | `pixacompose-charts` | Slices in category hues; a donut draws `center` in its hole. Vico marks pies experimental. |
 | (all charts) | `pixacompose-charts` | `formatValue` turns a number into the text shown on the axis, value labels and marker (plain number with up to two decimals by default). Line and bar charts take `interactive = false` to drop the touch marker, for a small chart inside a tappable card. Charts are always drawn left to right, also in RTL layouts. |
 | `PixaChartLegend(series)` / `PixaChartLegend(names, colors)` | `pixacompose-charts` | A dot and a name per series or slice, wrapping; place it next to the chart. |
-| `PixaCalendar(selected, onSelect, today, firstDayOfWeek, isEnabled, labels)` | `pixacompose` | One month, single date. Uses `kotlinx.datetime.LocalDate`. |
+| `PixaCalendar(selected, onSelect, today, firstDayOfWeek, isEnabled, labels, size, onMonthChange, day)` | `pixacompose` | One month, single date. Uses `kotlinx.datetime.LocalDate`. `onSelect = null` only shows days. `day = { d: PixaCalendarDay -> }` draws each cell (a face on a coloured square for a mood month). `size`: Md, Lg. `onMonthChange` returns false to stay on the month (e.g. to show a paywall). |
 | `PixaDatePicker(value, onValueChange, expanded, onExpandedChange, placeholder, format, ...)` | `pixacompose` | Field that opens the calendar. |
 | `PixaTimeInput(value, onValueChange, use24Hour, isError, labels)` | `pixacompose` | Hour and minute segments, plus AM/PM when `use24Hour = false`. Uses `kotlinx.datetime.LocalTime`; gives null while a segment is empty. Typing moves to the next segment; arrow keys step a segment. |
 

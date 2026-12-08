@@ -1,5 +1,6 @@
 package com.pixamob.pixacompose.showcase
 
+import com.pixamob.pixacompose.theme.category
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -49,8 +50,11 @@ fun ChartsSection() {
     PixaCard(Modifier.fillMaxWidth()) {
         PixaText("Itching, several logs a day", style = PixaTheme.typography.caption, color = PixaTheme.colors.mutedForeground)
         PixaScatterChart(
+            // Severity by size and colour as well as height: severe dots are larger and red.
             points = listOf(0 to 3, 0 to 5, 1 to 4, 2 to 2, 2 to 6, 2 to 4, 3 to 3, 4 to 1, 5 to 2, 5 to 3, 6 to 1)
-                .map { (day, score) -> PixaChartPoint(day, score) },
+                .map { (day, score) ->
+                    if (score >= 5) PixaChartPoint(day, score, size = 12.dp, color = PixaTheme.colors.destructive) else PixaChartPoint(day, score)
+                },
             labels = Days,
             // A comma decimal, as in French.
             formatValue = { (kotlin.math.round(it * 10) / 10).toString().removeSuffix(".0").replace('.', ',') },
@@ -125,6 +129,16 @@ private fun MoreCharts() {
             }
         }
         PixaChartLegend(types)
+    }
+    PixaCard(Modifier.fillMaxWidth()) {
+        caption("Weight in a category colour, the latest value labelled")
+        PixaLineChart(
+            values = listOf(12.1, 12.0, 11.9, 12.0, 12.2, 12.3),
+            labels = listOf("Oct", "Oct", "Nov", "Nov", "Dec", "Dec"),
+            fittedYAxis = true,
+            color = PixaTheme.colors.category(1),
+            labelLast = true,
+        )
     }
     PixaCard(Modifier.fillMaxWidth()) {
         caption("A month of steps, scroll and pinch")

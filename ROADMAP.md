@@ -54,9 +54,15 @@ The test for every change: a new style must never require editing a component.
   - Data display: `trackColor` and `roundCaps` on `PixaCircularProgress`, `PixaRings` (rings inside each other, a tinted track each), `PixaWeekStrip` (marked, today, selected, swipe between weeks with screen-reader actions; `PixaDateLabels` gained `previousWeek`/`nextWeek`), `PixaSparkline` and `PixaMiniBars` (no axes, for inside a tile). `PixaMuscleMap` was left out: an anatomical figure is app content, not a style-neutral component.
   - The rest: `PixaPillNavBar` with `PixaPillNavItem` (floating capsule, the selected item grows into a labelled pill; takes `color`/`contentColor` like `PixaCard`), `PixaSearchField`, `PixaNumberPad` (digits, decimal, delete, step keys, Next and a custom key, with `PixaNumberPadLabels`), `PixaSwipeRow` (swipe to delete with a screen-reader action, success fill when done), and `PixaImageCard` in `pixacompose-media` (photo, scrim, placeholder and overlay slots). `PixaIcons` gained `Search` and `Backspace` for them. No `PixaSegmentedControl`: `PixaTabs` already is one. No `pixacompose-icons` module: icons stay with the app.
   - Not checked on a device: swipe gestures (row, week strip) next to a scrolling list, the number pad above the navigation bar, the pill label reveal with TalkBack and VoiceOver.
+- [x] **5h. Petrilo components** (2026-12-08, from `MISSING_COMPONENTS.md`, branch `app-requests-petrilo`)
+  - Theme: `Color.pixaContentOn()`, `pixaContrastRatio`, `PixaMinTextContrast`; icon tile glyphs lift toward the foreground on dark (as they darken on light).
+  - Components: `color` on `PixaChip` and `PixaBadge` (new `Soft` variant); `selectedColor` per value on `PixaRatingPicker`; `iconSize` on `PixaIconTile` and `PixaActionTile`; `minLines` on `PixaText`; `PixaFitText`; `brush` on `PixaSurface` (static, `onClick`) and `PixaCard`; `color`, `overColor`, `segments` and `caption` on `PixaProgress`; `day` slot, `size`, `onMonthChange` and a nullable `onSelect` on `PixaCalendar`; `dots` and `fillSelected` on `PixaWeekStrip`.
+  - Charts: `size` and `color` per `PixaChartPoint` and `color` on `PixaScatterChart`; `labelLast` on `PixaLineChart`; `color` on the one-series line and bar charts.
+  - Every default keeps the old look, except dark-theme icon tiles (lifted on purpose). Showcase: `AccentsSection`; snapshots `sections/accents-*` and `sections/charts-*`.
+  - Not done: a free-scrolling day strip (`PixaWeekStrip` still pages a week), `labelLast` on bar charts, the tap marker also lists the `labelLast` point.
 - [ ] **6. Polish** - pixel-diff snapshot tests, docs site, 2.0.0 release.
 
-Waiting for an app to ask: gradient and translucent fills on `PixaSurface`.
+Waiting for an app to ask: translucent fills on `PixaSurface` (gradients came with 5h).
 
 ## Carried over from 1.x
 

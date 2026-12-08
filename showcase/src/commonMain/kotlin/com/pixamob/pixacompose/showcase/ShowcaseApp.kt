@@ -161,6 +161,8 @@ fun ShowcaseApp(
 
             DataSection()
 
+            AccentsSection()
+
             EntrySection()
 
             FormsSection()

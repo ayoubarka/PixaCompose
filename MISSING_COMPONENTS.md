@@ -12,6 +12,27 @@ Nothing here is decided: apply "Add nothing until a real app needs it" to each e
 The stand-ins are in the Petrilo repo (`PetriloApp-KMP`, branches `ui-refresh-step0` to
 `ui-refresh-step5`). Paths are under `shared/src/commonMain/kotlin/com/pixamob/petrilo/`.
 
+**Status (2026-12-08): all 16 built on branch `app-requests-petrilo`** (see ROADMAP 5h and
+the showcase's `AccentsSection`). What was built, where it differs from the suggestion:
+
+| # | Built as |
+|---|---|
+| 1 | `Color.pixaContentOn()`, `pixaContrastRatio(a, b)`, `PixaMinTextContrast` (theme) |
+| 2 | `PixaChip(color)` |
+| 3 | `PixaRatingPicker(selectedColor = { value -> })`, added next to `color` instead of replacing it |
+| 4 | `iconSize` on `PixaIconTile` and `PixaActionTile`; the default stays half the edge |
+| 5 | Icon tile glyphs lift 35% toward `foreground` on dark |
+| 6 | New `PixaFitText`, used in the action tile's label slot (the slot stays a slot) |
+| 7 | `PixaText(minLines)`; `PixaFitText` takes it too |
+| 8 | `brush` on `PixaSurface` (static and `onClick`) and `PixaCard` |
+| 9 | `PixaBadge(color)` and a `Soft` variant, rather than a new `PixaTag` |
+| 10, 11 | `PixaProgress(color, overColor, segments, caption)` |
+| 12 | `PixaCalendar(day = { PixaCalendarDay -> }, size, onMonthChange)`, `onSelect` nullable |
+| 13 | `PixaWeekStrip(dots, fillSelected)`; still pages a week at a time (no free scrolling) |
+| 14 | `PixaChartPoint(x, y, size, color)`, `PixaScatterChart(color)` |
+| 15 | `PixaLineChart(labelLast)`: a larger dot with the value at each series' end; not on bars |
+| 16 | `color` on the one-series `PixaLineChart` and `PixaBarChart` |
+
 ### Core (`:pixacompose`)
 
 | # | Gap | Suggested library shape | Petrilo stand-in | Used on | Notes |
