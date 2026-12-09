@@ -32,6 +32,7 @@ the showcase's `AccentsSection`). What was built, where it differs from the sugg
 | 14 | `PixaChartPoint(x, y, size, color)`, `PixaScatterChart(color)` |
 | 15 | `PixaLineChart(labelLast)`: a larger dot with the value at each series' end; not on bars |
 | 16 | `color` on the one-series `PixaLineChart` and `PixaBarChart` |
+| 17 | `PixaSwipeActions(start, end, group)`: swipe to reveal delete on the left and a positive action on the right |
 
 ### Core (`:pixacompose`)
 
@@ -58,6 +59,7 @@ the showcase's `AccentsSection`). What was built, where it differs from the sugg
 | 14 | `PixaScatterChart` colour, and colour and size per dot | `color`, and `PixaChartPoint(x, y, size?, color?)` | None; a labelled "Severe" `PixaChartGuide.Band` in `TypeChart` (`ui/log/LogCards.kt`) | Symptom chart | Severity by size and colour isn't possible today; dots stay primary |
 | 15 | Direct label at the newest point | `labelLast: Boolean` (or a point-annotation slot) on line and bar charts | `latestGuide()` in `ui/log/LogCards.kt`: a `PixaChartGuide.Line` at the latest value with its label | Weight, food, mood charts | Works, but draws a full-width line; a guide label can sit over a dot |
 | 16 | Single-series overloads take no colour | `color` on `PixaLineChart(values)` and `PixaBarChart(values)` | Uses the series overload with one `PixaChartSeries(color = tint)` | Every log chart | Small convenience |
+| 17 | Row swipe actions in place of inline delete and edit buttons | Reveal (not fire) one action per side: delete at the start, away from a right thumb; edit or done at the end; one open row per list; screen-reader actions | Trash icon buttons in each row | Reminders, history, attachments, sharing | `PixaSwipeRow` fires delete on the swipe and has no end action |
 
 ### Probably app-only (the owner decides)
 

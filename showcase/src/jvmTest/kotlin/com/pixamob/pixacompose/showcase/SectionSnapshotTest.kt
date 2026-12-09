@@ -28,7 +28,7 @@ class SectionSnapshotTest {
         Triple("charts", 6400, { ChartsSection() }),
         Triple("bento", 1500, { BentoSection() }),
         Triple("data", 1300, { DataSection() }),
-        Triple("entry", 1900, { EntrySection() }),
+        Triple("entry", 2300, { EntrySection() }),
         Triple("pillnav", 440, { PillNavSection() }),
     )
 

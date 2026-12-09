@@ -18,7 +18,14 @@ import com.pixamob.pixacompose.components.PixaCheckbox
 import com.pixamob.pixacompose.components.PixaInput
 import com.pixamob.pixacompose.components.PixaNumberPad
 import com.pixamob.pixacompose.components.PixaSearchField
+import com.pixamob.pixacompose.components.PixaListItem
+import com.pixamob.pixacompose.components.PixaSwipeAction
+import com.pixamob.pixacompose.components.PixaSwipeActions
 import com.pixamob.pixacompose.components.PixaSwipeRow
+import com.pixamob.pixacompose.components.pixaSwipeGroup
+import com.pixamob.pixacompose.components.rememberPixaSwipeGroup
+import com.pixamob.pixacompose.primitives.PixaIcon
+import com.pixamob.pixacompose.primitives.PixaIcons
 import com.pixamob.pixacompose.primitives.PixaText
 import com.pixamob.pixacompose.theme.PixaTheme
 
@@ -48,6 +55,26 @@ fun EntrySection() {
     }
     PixaButton(onClick = { sets += LoggedSet(nextNumber++, 8, "62.5", false) }, variant = PixaButtonVariant.Outline, size = PixaButtonSize.Sm) {
         PixaText("Add set")
+    }
+
+    PixaText("Swipe actions", style = PixaTheme.typography.h3)
+    PixaText("Swipe right to delete, left to mark done.", style = PixaTheme.typography.caption, color = PixaTheme.colors.mutedForeground)
+    val tasks = remember { mutableStateListOf("Vet check-up", "Rabies booster", "Buy food") }
+    val finished = remember { mutableStateListOf<String>() }
+    val swipes = rememberPixaSwipeGroup()
+    Column(Modifier.pixaSwipeGroup(swipes), verticalArrangement = Arrangement.spacedBy(PixaTheme.spacing.sm)) {
+        tasks.forEach { task ->
+            PixaSwipeActions(
+                group = swipes,
+                key = task,
+                start = PixaSwipeAction(PixaIcons.Close, "Delete") { tasks.remove(task) },
+                end = PixaSwipeAction(PixaIcons.Check, if (task in finished) "Undo" else "Done", PixaTheme.colors.success) {
+                    if (!finished.remove(task)) finished += task
+                },
+            ) {
+                PixaListItem(trailing = { if (task in finished) PixaIcon(PixaIcons.Check, contentDescription = "Done") }) { PixaText(task) }
+            }
+        }
     }
 
     PixaText("Number pad", style = PixaTheme.typography.h3)

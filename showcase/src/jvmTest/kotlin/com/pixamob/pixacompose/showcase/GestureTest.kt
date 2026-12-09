@@ -9,7 +9,11 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.use
+import com.pixamob.pixacompose.components.PixaButton
+import com.pixamob.pixacompose.components.PixaSwipeAction
+import com.pixamob.pixacompose.components.PixaSwipeActions
 import com.pixamob.pixacompose.components.PixaSwipeRow
+import com.pixamob.pixacompose.primitives.PixaIcons
 import com.pixamob.pixacompose.components.PixaWeekStrip
 import com.pixamob.pixacompose.primitives.PixaText
 import com.pixamob.pixacompose.styles.PixaStyles
@@ -52,6 +56,65 @@ class GestureTest {
         var deleted = 0
         swipe(from = 760f, to = 640f) { PixaSwipeRow(onSwipeDelete = { deleted++ }) { PixaText("Set 1") } }
         assertEquals(0, deleted)
+    }
+
+    /** Swipes from [from] to [to] over ten frames, then taps at [tapX]; event times follow the frames. */
+    private fun swipeThenTap(from: Float, to: Float, tapX: Float, y: Float = 40f, content: @Composable () -> Unit) {
+        ImageComposeScene(width = 840, height = 200, density = Density(2f)) {
+            PixaTheme(style = PixaStyles.Minimal) { Column(Modifier.fillMaxWidth()) { content() } }
+        }.use { scene ->
+            var time = 0L
+            fun frame() { time += 16_000_000; scene.render(nanoTime = time) }
+            frame()
+            scene.sendPointerEvent(PointerEventType.Press, Offset(from, y), timeMillis = time / 1_000_000)
+            frame()
+            repeat(10) { step ->
+                scene.sendPointerEvent(PointerEventType.Move, Offset(from + (to - from) * (step + 1) / 10, y), timeMillis = time / 1_000_000)
+                frame()
+            }
+            scene.sendPointerEvent(PointerEventType.Release, Offset(to, y), timeMillis = time / 1_000_000)
+            repeat(120) { frame() }
+            scene.sendPointerEvent(PointerEventType.Press, Offset(tapX, y), timeMillis = time / 1_000_000)
+            frame()
+            scene.sendPointerEvent(PointerEventType.Release, Offset(tapX, y), timeMillis = time / 1_000_000)
+            repeat(60) { frame() }
+        }
+    }
+
+    @Composable
+    private fun TwoSided(onDelete: () -> Unit, onDone: () -> Unit, onRow: () -> Unit = {}) {
+        PixaSwipeActions(
+            start = PixaSwipeAction(PixaIcons.Close, "Delete", onClick = onDelete),
+            end = PixaSwipeAction(PixaIcons.Check, "Done", onClick = onDone),
+        ) { PixaButton(onClick = onRow, modifier = Modifier.fillMaxWidth()) { PixaText("Walk") } }
+    }
+
+    @Test
+    fun swipeActionsRevealDeleteAtTheStart() {
+        var deleted = 0
+        var done = 0
+        // Swiping right shows delete on the left; a swipe alone runs nothing.
+        swipeThenTap(from = 200f, to = 600f, tapX = 60f) { TwoSided({ deleted++ }, { done++ }) }
+        assertEquals(1, deleted)
+        assertEquals(0, done)
+    }
+
+    @Test
+    fun swipeActionsRevealDoneAtTheEnd() {
+        var deleted = 0
+        var done = 0
+        swipeThenTap(from = 600f, to = 200f, tapX = 790f) { TwoSided({ deleted++ }, { done++ }) }
+        assertEquals(0, deleted)
+        assertEquals(1, done)
+    }
+
+    @Test
+    fun swipeActionsShortSwipeRevealsNothing() {
+        var deleted = 0
+        var row = 0
+        swipeThenTap(from = 400f, to = 440f, tapX = 60f) { TwoSided({ deleted++ }, {}, { row++ }) }
+        assertEquals(0, deleted)
+        assertEquals(1, row)
     }
 
     @Test
