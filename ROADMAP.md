@@ -60,7 +60,7 @@ The test for every change: a new style must never require editing a component.
   - Charts: `size` and `color` per `PixaChartPoint` and `color` on `PixaScatterChart`; `labelLast` on `PixaLineChart`; `color` on the one-series line and bar charts.
   - Every default keeps the old look, except dark-theme icon tiles (lifted on purpose). Showcase: `AccentsSection`; snapshots `sections/accents-*` and `sections/charts-*`.
   - Added after: `PixaDayStrip`, a free-scrolling day strip that keeps today (or the chosen day) centred.
-  - Added after: `PixaSwipeActions` with `PixaSwipeAction` and `PixaSwipeGroup`: a row that swipes to reveal a destructive action at the start (left in LTR, away from a right thumb) and a positive one at the end; a swipe only reveals, a tap runs; one row open per group; custom screen-reader actions.
+  - Added after: `PixaSwipeActions` with `PixaSwipeAction` and `PixaSwipeGroup`: a row that swipes to reveal destructive actions at the start (left in LTR, away from a right thumb) and positive ones at the end, ghost by default, rows at least 64 dp; a swipe only reveals, a tap runs; one row open per group; custom screen-reader actions.
   - Not done: `labelLast` on bar charts, the tap marker also lists the `labelLast` point.
 - [ ] **6. Polish** - pixel-diff snapshot tests, docs site, 2.0.0 release.
 

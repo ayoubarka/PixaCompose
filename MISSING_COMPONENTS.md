@@ -33,6 +33,7 @@ the showcase's `AccentsSection`). What was built, where it differs from the sugg
 | 15 | `PixaLineChart(labelLast)`: a larger dot with the value at each series' end; not on bars |
 | 16 | `color` on the one-series `PixaLineChart` and `PixaBarChart` |
 | 17 | `PixaSwipeActions(start, end, group)`: swipe to reveal delete on the left and a positive action on the right |
+| 18 | `PixaText(onTextLayout)`, so an app can tell when text overflows `maxLines`; the expandable text itself (row 18 below) is not built yet |
 
 ### Core (`:pixacompose`)
 
@@ -60,6 +61,7 @@ the showcase's `AccentsSection`). What was built, where it differs from the sugg
 | 15 | Direct label at the newest point | `labelLast: Boolean` (or a point-annotation slot) on line and bar charts | `latestGuide()` in `ui/log/LogCards.kt`: a `PixaChartGuide.Line` at the latest value with its label | Weight, food, mood charts | Works, but draws a full-width line; a guide label can sit over a dot |
 | 16 | Single-series overloads take no colour | `color` on `PixaLineChart(values)` and `PixaBarChart(values)` | Uses the series overload with one `PixaChartSeries(color = tint)` | Every log chart | Small convenience |
 | 17 | Row swipe actions in place of inline delete and edit buttons | Reveal (not fire) one action per side: delete at the start, away from a right thumb; edit or done at the end; one open row per list; screen-reader actions | Trash icon buttons in each row | Reminders, history, attachments, sharing | `PixaSwipeRow` fires delete on the swipe and has no end action |
+| 18 | Expandable text with a preview | `PixaExpandableText(text, collapsedLines = 2, moreLabel, lessLabel)`: shows the first lines with "More" only when the text overflows, expands and collapses with motion. `PixaAccordionItem` hides its content entirely under a heading, so it cannot show a preview | `ExpandableNote` in `ui/components/ExpandableNote.kt` (`PixaText(maxLines, onTextLayout)` + `animateContentSize` + a ghost text button) | Health history notes | Needed `PixaText(onTextLayout)` first, added |
 
 ### Probably app-only (the owner decides)
 

@@ -84,8 +84,8 @@ class GestureTest {
     @Composable
     private fun TwoSided(onDelete: () -> Unit, onDone: () -> Unit, onRow: () -> Unit = {}) {
         PixaSwipeActions(
-            start = PixaSwipeAction(PixaIcons.Close, "Delete", onClick = onDelete),
-            end = PixaSwipeAction(PixaIcons.Check, "Done", onClick = onDone),
+            start = listOf(PixaSwipeAction(PixaIcons.Close, "Delete", onClick = onDelete)),
+            end = listOf(PixaSwipeAction(PixaIcons.Check, "Done", onClick = onDone)),
         ) { PixaButton(onClick = onRow, modifier = Modifier.fillMaxWidth()) { PixaText("Walk") } }
     }
 

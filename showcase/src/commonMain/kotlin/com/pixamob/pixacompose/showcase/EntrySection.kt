@@ -58,7 +58,7 @@ fun EntrySection() {
     }
 
     PixaText("Swipe actions", style = PixaTheme.typography.h3)
-    PixaText("Swipe right to delete, left to mark done.", style = PixaTheme.typography.caption, color = PixaTheme.colors.mutedForeground)
+    PixaText("Swipe right to delete, left to edit or mark done.", style = PixaTheme.typography.caption, color = PixaTheme.colors.mutedForeground)
     val tasks = remember { mutableStateListOf("Vet check-up", "Rabies booster", "Buy food") }
     val finished = remember { mutableStateListOf<String>() }
     val swipes = rememberPixaSwipeGroup()
@@ -67,10 +67,13 @@ fun EntrySection() {
             PixaSwipeActions(
                 group = swipes,
                 key = task,
-                start = PixaSwipeAction(PixaIcons.Close, "Delete") { tasks.remove(task) },
-                end = PixaSwipeAction(PixaIcons.Check, if (task in finished) "Undo" else "Done", PixaTheme.colors.success) {
-                    if (!finished.remove(task)) finished += task
-                },
+                start = listOf(PixaSwipeAction(PixaIcons.Close, "Delete") { tasks.remove(task) }),
+                end = listOf(
+                    PixaSwipeAction(PixaIcons.Plus, "Edit") {},
+                    PixaSwipeAction(PixaIcons.Check, if (task in finished) "Undo" else "Done", PixaTheme.colors.success) {
+                        if (!finished.remove(task)) finished += task
+                    },
+                ),
             ) {
                 PixaListItem(trailing = { if (task in finished) PixaIcon(PixaIcons.Check, contentDescription = "Done") }) { PixaText(task) }
             }

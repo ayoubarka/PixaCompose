@@ -9,12 +9,15 @@ import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -63,8 +66,8 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /**
- * One action a [PixaSwipeActions] row reveals: its [icon] and [label] on a panel of [color]
- * (the destructive colour on the start side and the primary colour on the end side by default).
+ * One action a [PixaSwipeActions] row reveals: its [icon] over its [label], in [color] (the
+ * destructive colour on the start side and the primary colour on the end side by default).
  */
 @Stable
 public class PixaSwipeAction(
@@ -116,41 +119,50 @@ public fun Modifier.pixaSwipeGroup(group: PixaSwipeGroup): Modifier {
         }
 }
 
+/** How revealed actions look: [Ghost] is the icon and label in the action's colour on the row's own fill; [Filled] fills each action's slot with its colour. */
+public enum class PixaSwipeActionStyle { Ghost, Filled }
+
 /**
- * A list row that slides sideways to reveal one action on each side. Swiping toward the end
+ * A list row that slides sideways to reveal actions on each side. Swiping toward the end
  * reveals [start], the place for a destructive action such as delete: on the left in
- * left-to-right layouts, away from a right thumb. Swiping toward the start reveals [end], for a
- * positive one such as edit or done. A swipe only reveals; the action runs when its panel is
- * tapped, and the row then closes. Screen readers get both as custom actions, so they need no
- * swipe. With neither action the row does not move.
+ * left-to-right layouts, away from a right thumb. Swiping toward the start reveals [end], for
+ * positive ones such as edit or done. A swipe only reveals; an action runs when it is tapped,
+ * and the row then closes. Screen readers get every action as a custom action, so they need no
+ * swipe. With no action the row does not move. Every action takes [actionWidth] (a 48 dp
+ * button and its spacing by default) and shows its icon only, its label going to screen readers,
+ * unless [showLabels]. The row is at least [minHeight] tall, its content centred, so it is easy
+ * to catch with a thumb.
  *
- * @param color the row's own fill, which covers the panels while it is closed.
+ * @param color the row's own fill, which covers the actions while it is closed.
  * @param group the list's [PixaSwipeGroup], so opening this row closes any other; [key] names
  * this row in it.
  */
 @Composable
 public fun PixaSwipeActions(
     modifier: Modifier = Modifier,
-    start: PixaSwipeAction? = null,
-    end: PixaSwipeAction? = null,
+    start: List<PixaSwipeAction> = emptyList(),
+    end: List<PixaSwipeAction> = emptyList(),
     group: PixaSwipeGroup? = null,
     key: Any? = null,
     color: Color = PixaTheme.colors.card,
     shape: Shape = PixaTheme.shapes.md,
     actionWidth: Dp = DefaultActionWidth,
+    minHeight: Dp = DefaultMinHeight,
+    style: PixaSwipeActionStyle = PixaSwipeActionStyle.Ghost,
+    showLabels: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val spec = PixaTheme.motion.state.spec<Float>()
     val scope = rememberCoroutineScope()
     val haptics = LocalHapticFeedback.current
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val reveal = with(LocalDensity.current) { actionWidth.toPx() }
+    val one = with(LocalDensity.current) { actionWidth.toPx() }
     val fling = with(LocalDensity.current) { FlingVelocity.toPx() }
     val offset = remember { Animatable(0f) }
     val id = key ?: remember { Any() }
     // Positive offsets move the row toward the end and show [start].
-    val min = if (end != null) -reveal else 0f
-    val max = if (start != null) reveal else 0f
+    val min = -one * end.size
+    val max = one * start.size
     var passed by remember { mutableStateOf(false) }
     var bounds by remember { mutableStateOf<Rect?>(null) }
     val startAction by rememberUpdatedState(start)
@@ -173,18 +185,17 @@ public fun PixaSwipeActions(
         }
     }
 
-    fun run(action: PixaSwipeAction?) {
-        action ?: return
+    fun run(action: PixaSwipeAction) {
         settle(0f)
         action.onClick()
     }
 
-    val movable = start != null || end != null
+    val movable = start.isNotEmpty() || end.isNotEmpty()
     val drag = if (movable) {
         Modifier.draggable(
             state = rememberDraggableState { delta ->
                 val next = (offset.value + delta).coerceIn(min, max)
-                val over = abs(next) >= reveal / 2
+                val over = abs(next) >= one / 2
                 if (over != passed) {
                     passed = over
                     if (over) haptics.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate)
@@ -200,17 +211,14 @@ public fun PixaSwipeActions(
                 val target = when {
                     v > fling && offset.value >= 0f -> max
                     v < -fling && offset.value <= 0f -> min
-                    abs(offset.value) >= reveal / 2 -> if (offset.value > 0f) max else min
+                    abs(offset.value) >= one / 2 -> if (offset.value > 0f) max else min
                     else -> 0f
                 }
                 passed = false
                 settle(target)
             },
         ).semantics {
-            customActions = listOfNotNull(
-                start?.let { a -> CustomAccessibilityAction(a.label) { run(startAction); true } },
-                end?.let { a -> CustomAccessibilityAction(a.label) { run(endAction); true } },
-            )
+            customActions = (startAction + endAction).map { a -> CustomAccessibilityAction(a.label) { run(a); true } }
         }
     } else {
         Modifier
@@ -225,14 +233,14 @@ public fun PixaSwipeActions(
             }
             .then(drag),
     ) {
-        if (offset.value > 0f && start != null) {
-            ActionPanel(start, PixaTheme.colors.destructive, shape, actionWidth, Alignment.CenterStart) { run(startAction) }
+        if (offset.value > 0f) {
+            ActionRow(start, PixaTheme.colors.destructive, style, showLabels, color, shape, actionWidth, Alignment.CenterStart, ::run)
         }
-        if (offset.value < 0f && end != null) {
-            ActionPanel(end, PixaTheme.colors.primary, shape, actionWidth, Alignment.CenterEnd) { run(endAction) }
+        if (offset.value < 0f) {
+            ActionRow(end, PixaTheme.colors.primary, style, showLabels, color, shape, actionWidth, Alignment.CenterEnd, ::run)
         }
         PixaSurface(Modifier.offset { IntOffset(offset.value.roundToInt(), 0) }, color = color, shape = shape) {
-            content()
+            Box(Modifier.fillMaxWidth().heightIn(min = minHeight), contentAlignment = Alignment.CenterStart) { content() }
             // A tap on an open row closes it rather than reaching what is in it.
             if (offset.value != 0f) {
                 Box(Modifier.matchParentSize().pointerInput(Unit) { detectTapGestures { settle(0f) } })
@@ -242,36 +250,44 @@ public fun PixaSwipeActions(
 }
 
 @Composable
-private fun androidx.compose.foundation.layout.BoxScope.ActionPanel(
-    action: PixaSwipeAction,
+private fun androidx.compose.foundation.layout.BoxScope.ActionRow(
+    actions: List<PixaSwipeAction>,
     fallback: Color,
+    style: PixaSwipeActionStyle,
+    showLabels: Boolean,
+    rowColor: Color,
     shape: Shape,
     width: Dp,
     alignment: Alignment,
-    onClick: () -> Unit,
+    onClick: (PixaSwipeAction) -> Unit,
 ) {
-    val fill = if (action.color.isSpecified) action.color else fallback
     Box(Modifier.matchParentSize(), contentAlignment = alignment) {
-        PixaSurface(
-            onClick = onClick,
-            modifier = Modifier.width(width).fillMaxHeight(),
-            color = fill,
-            contentColor = fill.pixaContentOn(),
-            shape = shape,
-            role = Role.Button,
-        ) {
-            // A short row shows the icon alone; the label stays for screen readers.
-            BoxWithConstraints(Modifier.fillMaxWidth().fillMaxHeight(), contentAlignment = Alignment.Center) {
-                if (maxHeight < LabelledHeight) {
-                    PixaIcon(action.icon, contentDescription = action.label, size = 22.dp)
-                } else {
-                    Column(
-                        Modifier.fillMaxWidth().padding(PixaTheme.spacing.xs),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
-                    ) {
-                        PixaIcon(action.icon, contentDescription = null, size = 22.dp)
-                        PixaText(action.label, style = PixaTheme.typography.caption, maxLines = 1)
+        Row(Modifier.fillMaxHeight()) {
+            actions.forEach { action ->
+                val tint = if (action.color.isSpecified) action.color else fallback
+                val filled = style == PixaSwipeActionStyle.Filled
+                PixaSurface(
+                    onClick = { onClick(action) },
+                    // Ghost: a touch target of [width] square at most, centred in the row's height.
+                    modifier = if (filled) Modifier.width(width).fillMaxHeight() else Modifier.align(Alignment.CenterVertically).size(width).padding(PixaTheme.spacing.xs),
+                    color = if (filled) tint else rowColor,
+                    contentColor = if (filled) tint.pixaContentOn() else tint,
+                    shape = shape,
+                    role = Role.Button,
+                ) {
+                    // The icon alone unless [showLabels] and the row has room; the label stays for screen readers.
+                    BoxWithConstraints(Modifier.fillMaxWidth().fillMaxHeight(), contentAlignment = Alignment.Center) {
+                        if (!showLabels || maxHeight < LabelledHeight) {
+                            PixaIcon(action.icon, contentDescription = action.label, size = IconSize)
+                        } else {
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(PixaTheme.spacing.xs, Alignment.CenterVertically),
+                            ) {
+                                PixaIcon(action.icon, contentDescription = null, size = IconSize)
+                                PixaText(action.label, style = PixaTheme.typography.caption, maxLines = 1)
+                            }
+                        }
                     }
                 }
             }
@@ -279,7 +295,9 @@ private fun androidx.compose.foundation.layout.BoxScope.ActionPanel(
     }
 }
 
-private val DefaultActionWidth: Dp = 76.dp
-private val LabelledHeight: Dp = 56.dp
+private val DefaultActionWidth: Dp = 56.dp
+private val DefaultMinHeight: Dp = 64.dp
+private val LabelledHeight: Dp = 48.dp
+private val IconSize: Dp = 22.dp
 /** Per second: a flick this fast opens the row however short it was. */
 private val FlingVelocity: Dp = 1200.dp

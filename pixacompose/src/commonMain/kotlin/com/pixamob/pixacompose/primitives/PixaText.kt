@@ -7,6 +7,7 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.takeOrElse
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -30,6 +31,8 @@ public fun PixaText(
     overflow: TextOverflow = TextOverflow.Clip,
     /** Keeps at least this many lines of height, so texts in a row line up when some wrap. */
     minLines: Int = 1,
+    /** Called with the text's layout, for instance to learn whether it overflowed [maxLines]. */
+    onTextLayout: ((TextLayoutResult) -> Unit)? = null,
 ) {
     val resolvedColor = color.takeOrElse { style.color.takeOrElse { LocalPixaContentColor.current } }
     BasicText(
@@ -39,6 +42,7 @@ public fun PixaText(
         maxLines = maxLines,
         minLines = minLines,
         overflow = overflow,
+        onTextLayout = onTextLayout,
     )
 }
 
