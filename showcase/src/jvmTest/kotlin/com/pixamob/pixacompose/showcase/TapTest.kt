@@ -1,5 +1,6 @@
 package com.pixamob.pixacompose.showcase
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,6 +20,8 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.use
+import com.pixamob.pixacompose.components.PixaBottomBar
+import com.pixamob.pixacompose.components.PixaBottomBarItem
 import com.pixamob.pixacompose.components.PixaExpandableText
 import com.pixamob.pixacompose.components.PixaTimelineRow
 import com.pixamob.pixacompose.primitives.PixaText
@@ -116,5 +119,25 @@ class TapTest {
         }
         assertEquals(128, height)
         assertEquals(64f, node.last())
+    }
+
+    @Test
+    fun barsKeepTouchesFromWhatIsBehind() {
+        var behind = 0
+        // Between two idle items, then in the gap before the action.
+        tap(listOf(Offset(330f, 56f), Offset(720f, 56f))) {
+            Box {
+                Box(Modifier.matchParentSize().clickable { behind++ })
+                PillNavActionBar(0, {}, {})
+            }
+        }
+        // The bar's own edge, beside its first item.
+        tap(listOf(Offset(6f, 60f))) {
+            Box {
+                Box(Modifier.matchParentSize().clickable { behind++ })
+                PixaBottomBar { PixaBottomBarItem(true, {}) { PixaText("Home") } }
+            }
+        }
+        assertEquals(0, behind)
     }
 }

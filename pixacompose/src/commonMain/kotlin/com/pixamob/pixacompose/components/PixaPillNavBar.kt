@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -60,7 +61,8 @@ public fun PixaPillNavBar(
     action: (@Composable () -> Unit)? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
-    val placed = modifier.windowInsetsPadding(insets)
+    // It floats over a screen: touches between the items stop here instead of reaching what is behind.
+    val placed = modifier.windowInsetsPadding(insets).pointerInput(Unit) {}
     if (action == null) {
         Capsule(placed, color, contentColor, fill = false, ripple, content)
     } else {

@@ -21,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.pixamob.pixacompose.primitives.ProvideContentStyle
@@ -42,7 +43,8 @@ public fun PixaBottomBar(
     content: @Composable RowScope.() -> Unit,
 ) {
     PixaSurface(
-        modifier = modifier.fillMaxWidth(),
+        // Touches between the items stop here, for a bar laid over its screen.
+        modifier = modifier.fillMaxWidth().pointerInput(Unit) {},
         color = PixaTheme.colors.background,
         contentColor = PixaTheme.colors.foreground,
         shape = RectangleShape,
