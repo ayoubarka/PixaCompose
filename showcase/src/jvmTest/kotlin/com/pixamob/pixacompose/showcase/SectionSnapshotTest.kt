@@ -29,7 +29,7 @@ class SectionSnapshotTest {
         Triple("bento", 1500, { BentoSection() }),
         Triple("data", 1300, { DataSection() }),
         Triple("entry", 2300, { EntrySection() }),
-        Triple("pillnav", 1080, { PillNavSection() }),
+        Triple("pillnav", 1230, { PillNavSection() }),
         Triple("history", 1400, { HistorySection() }),
     )
 

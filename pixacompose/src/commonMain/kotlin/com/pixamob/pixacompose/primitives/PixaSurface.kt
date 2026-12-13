@@ -131,7 +131,10 @@ public fun PixaSurface(
     )
 }
 
-/** One-of-many [PixaSurface] for radio buttons, tabs and other single-selection items. */
+/**
+ * One-of-many [PixaSurface] for radio buttons, tabs and other single-selection items. [ripple]
+ * spreads a circle in the content colour from the touch, on top of the style's [PressEffect].
+ */
 @Composable
 public fun PixaSurface(
     selected: Boolean,
@@ -147,12 +150,13 @@ public fun PixaSurface(
     press: PressEffect = PixaTheme.decoration.press,
     interactionSource: MutableInteractionSource? = null,
     contentAlignment: Alignment = Alignment.TopStart,
+    ripple: Boolean = false,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val source = interactionSource ?: remember { MutableInteractionSource() }
     InteractiveSurface(
         modifier, enabled, source,
-        Modifier.selectable(selected, source, indication = null, enabled = enabled, role = role, onClick = onClick),
+        Modifier.selectable(selected, source, indication = if (ripple) rememberPixaRipple(contentColor) else null, enabled = enabled, role = role, onClick = onClick),
         color, contentColor, shape, border, shadow, press, contentAlignment, content,
     )
 }

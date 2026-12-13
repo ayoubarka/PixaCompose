@@ -31,6 +31,9 @@ fun PillNavSection() {
         Items(2) {}
     }
 
+    // Without the ripple, only the style's press effect.
+    PixaPillNavBar(ripple = false) { Items(selected) { selected = it } }
+
     PixaText("Full width, with an action", style = PixaTheme.typography.h3)
     var tab by remember { mutableIntStateOf(0) }
     PillNavActionBar(tab, onSelect = { tab = it }, onAction = {})

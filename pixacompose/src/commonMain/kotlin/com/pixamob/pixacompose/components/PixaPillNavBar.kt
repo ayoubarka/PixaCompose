@@ -1,6 +1,5 @@
 package com.pixamob.pixacompose.components
 
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -36,6 +35,9 @@ private const val IdleAlpha = 0.7f
 /** True in a bar that shares its width with an action, where items sit tighter. */
 private val LocalFilled = staticCompositionLocalOf { false }
 
+/** Whether the bar's items ripple when touched. */
+private val LocalRipple = staticCompositionLocalOf { true }
+
 /**
  * A floating capsule of [PixaPillNavItem]s: the selected item grows into a pill with its label,
  * the others show their icon only. It floats over the content, so place it yourself, e.g.
@@ -45,7 +47,8 @@ private val LocalFilled = staticCompositionLocalOf { false }
  * such as a dark capsule on a light screen.
  *
  * With an [action], usually a [PixaFab], the bar fills the width it is given: the capsule takes
- * the room left beside the action and spreads its items over it.
+ * the room left beside the action and spreads its items over it. [ripple] spreads a circle from
+ * the touch on each item; turn it off to keep only the style's press effect.
  */
 @Composable
 public fun PixaPillNavBar(
@@ -53,26 +56,27 @@ public fun PixaPillNavBar(
     color: Color = PixaTheme.colors.card,
     contentColor: Color = PixaTheme.colors.cardForeground,
     insets: WindowInsets = WindowInsets(0),
+    ripple: Boolean = true,
     action: (@Composable () -> Unit)? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
     val placed = modifier.windowInsetsPadding(insets)
     if (action == null) {
-        Capsule(placed, color, contentColor, fill = false, content)
+        Capsule(placed, color, contentColor, fill = false, ripple, content)
     } else {
         Row(
             placed.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(PixaTheme.spacing.sm),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Capsule(Modifier.weight(1f), color, contentColor, fill = true, content)
+            Capsule(Modifier.weight(1f), color, contentColor, fill = true, ripple, content)
             action()
         }
     }
 }
 
 @Composable
-private fun Capsule(modifier: Modifier, color: Color, contentColor: Color, fill: Boolean, content: @Composable RowScope.() -> Unit) {
+private fun Capsule(modifier: Modifier, color: Color, contentColor: Color, fill: Boolean, ripple: Boolean, content: @Composable RowScope.() -> Unit) {
     PixaSurface(
         modifier = modifier,
         color = color,
@@ -86,7 +90,7 @@ private fun Capsule(modifier: Modifier, color: Color, contentColor: Color, fill:
             horizontalArrangement = if (fill) Arrangement.SpaceBetween else Arrangement.spacedBy(PixaTheme.spacing.xs),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            CompositionLocalProvider(LocalFilled provides fill) { content() }
+            CompositionLocalProvider(LocalFilled provides fill, LocalRipple provides ripple) { content() }
         }
     }
 }
@@ -108,12 +112,13 @@ public fun RowScope.PixaPillNavItem(
     label: @Composable () -> Unit,
     icon: @Composable () -> Unit,
 ) {
-    val spec = PixaTheme.motion.state
     val barInk = LocalPixaContentColor.current
     val idle = barInk.copy(alpha = barInk.alpha * IdleAlpha)
-    val fill by animateColorAsState(if (selected) selectedColor else selectedColor.copy(alpha = 0f), spec.spec())
-    val ink by animateColorAsState(if (selected) selectedContentColor else idle, spec.spec())
-    val reveal by animateFloatAsState(if (selected) 1f else 0f, spec.spec())
+    // The colours switch at once, so the tapped item answers in the very next frame even when the
+    // app is busy building the new screen; only the label slides.
+    val fill = if (selected) selectedColor else Color.Transparent
+    val ink = if (selected) selectedContentColor else idle
+    val reveal by animateFloatAsState(if (selected) 1f else 0f, PixaTheme.motion.press.spec())
     PixaSurface(
         selected = selected,
         onClick = onClick,
@@ -126,6 +131,7 @@ public fun RowScope.PixaPillNavItem(
         shape = PixaTheme.shapes.full,
         border = if (selected) filledBorder() else null,
         contentAlignment = Alignment.Center,
+        ripple = LocalRipple.current,
     ) {
         Row(
             Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp).padding(horizontal = if (LocalFilled.current) PixaTheme.spacing.md else PixaTheme.spacing.lg),

@@ -15,6 +15,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.toComposeImageBitmap
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
@@ -23,7 +25,11 @@ import com.pixamob.pixacompose.charts.PixaBarChart
 import com.pixamob.pixacompose.charts.PixaLineChart
 import com.pixamob.pixacompose.components.PixaButton
 import com.pixamob.pixacompose.components.PixaButtonVariant
+import com.pixamob.pixacompose.components.PixaPillNavBar
+import com.pixamob.pixacompose.components.PixaPillNavItem
 import com.pixamob.pixacompose.components.PixaSlider
+import com.pixamob.pixacompose.primitives.PixaIcon
+import com.pixamob.pixacompose.primitives.PixaIcons
 import com.pixamob.pixacompose.primitives.PixaText
 import com.pixamob.pixacompose.styles.PixaStyles
 import com.pixamob.pixacompose.theme.PixaStyle
@@ -104,6 +110,34 @@ class InteractionSnapshotTest {
                 }
             }.use { save(it, "${style.name.lowercase()}-button-loading") }
         }
+    }
+
+    /** Pixels that differ between an untouched bar and one held down on an idle item. */
+    private fun changedByPress(ripple: Boolean, name: String? = null): Int {
+        val style = PixaStyles.Minimal
+        return scene(style, height = 240) {
+            PixaPillNavBar(ripple = ripple) {
+                repeat(3) { index ->
+                    PixaPillNavItem(selected = index == 0, onClick = {}, label = { PixaText("Home") }) { PixaIcon(PixaIcons.Plus, contentDescription = null) }
+                }
+            }
+        }.use { scene ->
+            scene.render()
+            val before = scene.render(nanoTime = 16_000_000).toComposeImageBitmap().toPixelMap()
+            // The middle item, away from its icon.
+            scene.sendPointerEvent(PointerEventType.Press, Offset(450f, 150f))
+            for (millis in 32L..480L step 16) scene.render(nanoTime = millis * 1_000_000)
+            if (name != null) save(scene, name)
+            val after = scene.render(nanoTime = 2_000_000_000).toComposeImageBitmap().toPixelMap()
+            (0 until before.width).sumOf { x -> (0 until before.height).count { y -> before[x, y] != after[x, y] } }
+        }
+    }
+
+    @Test
+    fun pillNavBarRipplesUnlessTurnedOff() {
+        val with = changedByPress(ripple = true, name = "minimal-pillnav-ripple")
+        val without = changedByPress(ripple = false)
+        assertTrue(with > without + 2_000, "with ripple $with, without $without")
     }
 
     private fun scene(style: PixaStyle, height: Int, content: @Composable () -> Unit) =

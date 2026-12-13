@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -25,13 +27,18 @@ import com.pixamob.pixacompose.primitives.ProvideContentStyle
 import com.pixamob.pixacompose.primitives.PixaSurface
 import com.pixamob.pixacompose.theme.PixaTheme
 
+/** Whether the bar's items ripple when touched. */
+private val LocalRipple = staticCompositionLocalOf { true }
+
 /**
  * The navigation bar at the bottom of a screen, holding three to five [PixaBottomBarItem]s. Its
- * background extends under the system navigation area while its items stay above it.
+ * background extends under the system navigation area while its items stay above it. [ripple]
+ * spreads a circle from the touch on each item; turn it off to keep only the style's press effect.
  */
 @Composable
 public fun PixaBottomBar(
     modifier: Modifier = Modifier,
+    ripple: Boolean = true,
     content: @Composable RowScope.() -> Unit,
 ) {
     PixaSurface(
@@ -49,8 +56,9 @@ public fun PixaBottomBar(
             Row(
                 modifier = Modifier.fillMaxWidth().height(64.dp).padding(horizontal = PixaTheme.spacing.sm),
                 verticalAlignment = Alignment.CenterVertically,
-                content = content,
-            )
+            ) {
+                CompositionLocalProvider(LocalRipple provides ripple) { content() }
+            }
         }
     }
 }
@@ -78,6 +86,7 @@ public fun RowScope.PixaBottomBarItem(
         contentColor = labelColor,
         shape = PixaTheme.shapes.md,
         contentAlignment = Alignment.Center,
+        ripple = LocalRipple.current,
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
