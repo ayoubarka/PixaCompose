@@ -6,10 +6,15 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
@@ -17,31 +22,57 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import com.pixamob.pixacompose.primitives.LocalPixaContentColor
 import com.pixamob.pixacompose.primitives.PixaSurface
 import com.pixamob.pixacompose.primitives.ProvideContentStyle
 import com.pixamob.pixacompose.theme.PixaTheme
+import com.pixamob.pixacompose.theme.pixaContentOn
 import kotlin.math.roundToInt
 
 /** How much quieter unselected items are than the bar's content colour. */
 private const val IdleAlpha = 0.7f
 
+/** True in a bar that shares its width with an action, where items sit tighter. */
+private val LocalFilled = staticCompositionLocalOf { false }
+
 /**
  * A floating capsule of [PixaPillNavItem]s: the selected item grows into a pill with its label,
- * the others show their icon only. Unlike [PixaBottomBar] it does not span the screen or
- * handle insets: place it yourself, e.g. `Modifier.align(Alignment.BottomCenter)
- * .navigationBarsPadding().padding(16.dp)`. [color] lets an app give the bar its own fill,
+ * the others show their icon only. It floats over the content, so place it yourself, e.g.
+ * `Modifier.align(Alignment.BottomCenter).padding(16.dp)`, and leave room for it at the end of
+ * what scrolls below. [insets] are kept clear around it, none by default; pass
+ * `WindowInsets.navigationBars` to sit above the system navigation area. [color] lets an app give the bar its own fill,
  * such as a dark capsule on a light screen.
+ *
+ * With an [action], usually a [PixaFab], the bar fills the width it is given: the capsule takes
+ * the room left beside the action and spreads its items over it.
  */
 @Composable
 public fun PixaPillNavBar(
     modifier: Modifier = Modifier,
     color: Color = PixaTheme.colors.card,
     contentColor: Color = PixaTheme.colors.cardForeground,
+    insets: WindowInsets = WindowInsets(0),
+    action: (@Composable () -> Unit)? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
+    val placed = modifier.windowInsetsPadding(insets)
+    if (action == null) {
+        Capsule(placed, color, contentColor, fill = false, content)
+    } else {
+        Row(
+            placed.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(PixaTheme.spacing.sm),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Capsule(Modifier.weight(1f), color, contentColor, fill = true, content)
+            action()
+        }
+    }
+}
+
+@Composable
+private fun Capsule(modifier: Modifier, color: Color, contentColor: Color, fill: Boolean, content: @Composable RowScope.() -> Unit) {
     PixaSurface(
         modifier = modifier,
         color = color,
@@ -51,17 +82,20 @@ public fun PixaPillNavBar(
         shadow = PixaTheme.decoration.containerShadow,
     ) {
         Row(
-            modifier = Modifier.padding(PixaTheme.spacing.xs),
-            horizontalArrangement = Arrangement.spacedBy(PixaTheme.spacing.xs),
+            modifier = (if (fill) Modifier.fillMaxWidth() else Modifier).padding(PixaTheme.spacing.xs),
+            horizontalArrangement = if (fill) Arrangement.SpaceBetween else Arrangement.spacedBy(PixaTheme.spacing.xs),
             verticalAlignment = Alignment.CenterVertically,
-            content = content,
-        )
+        ) {
+            CompositionLocalProvider(LocalFilled provides fill) { content() }
+        }
     }
 }
 
 /**
  * One destination in a [PixaPillNavBar]. The [label] is always composed, so screen readers name
- * the item, but it only shows while [selected].
+ * the item, but it only shows while [selected]; when the bar runs out of room it gets what the
+ * icons leave, so give it one line with an ellipsis. [selectedColor] fills the selected pill, the
+ * primary colour by default; [selectedContentColor] is its icon and label.
  */
 @Composable
 public fun RowScope.PixaPillNavItem(
@@ -69,20 +103,22 @@ public fun RowScope.PixaPillNavItem(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    selectedColor: Color = PixaTheme.colors.primary,
+    selectedContentColor: Color = if (selectedColor == PixaTheme.colors.primary) PixaTheme.colors.primaryForeground else selectedColor.pixaContentOn(),
     label: @Composable () -> Unit,
     icon: @Composable () -> Unit,
 ) {
-    val colors = PixaTheme.colors
     val spec = PixaTheme.motion.state
     val barInk = LocalPixaContentColor.current
     val idle = barInk.copy(alpha = barInk.alpha * IdleAlpha)
-    val fill by animateColorAsState(if (selected) colors.primary else colors.primary.copy(alpha = 0f), spec.spec())
-    val ink by animateColorAsState(if (selected) colors.primaryForeground else idle, spec.spec())
+    val fill by animateColorAsState(if (selected) selectedColor else selectedColor.copy(alpha = 0f), spec.spec())
+    val ink by animateColorAsState(if (selected) selectedContentColor else idle, spec.spec())
     val reveal by animateFloatAsState(if (selected) 1f else 0f, spec.spec())
     PixaSurface(
         selected = selected,
         onClick = onClick,
-        modifier = modifier,
+        // Measured after the idle icons, so a long label yields to them.
+        modifier = if (selected) modifier.weight(1f, fill = false) else modifier,
         enabled = enabled,
         role = Role.Tab,
         color = fill,
@@ -92,7 +128,7 @@ public fun RowScope.PixaPillNavItem(
         contentAlignment = Alignment.Center,
     ) {
         Row(
-            Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp).padding(horizontal = PixaTheme.spacing.lg),
+            Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp).padding(horizontal = if (LocalFilled.current) PixaTheme.spacing.md else PixaTheme.spacing.lg),
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -102,7 +138,7 @@ public fun RowScope.PixaPillNavItem(
                 Modifier
                     .clipToBounds()
                     .layout { measurable, constraints ->
-                        val placeable = measurable.measure(constraints.copy(minWidth = 0, maxWidth = Constraints.Infinity))
+                        val placeable = measurable.measure(constraints.copy(minWidth = 0))
                         val width = (placeable.width * reveal.coerceIn(0f, 1f)).roundToInt()
                         layout(width, placeable.height) { placeable.placeRelative(0, 0) }
                     }

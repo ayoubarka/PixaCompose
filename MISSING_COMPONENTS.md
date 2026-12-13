@@ -34,6 +34,7 @@ the showcase's `AccentsSection`). What was built, where it differs from the sugg
 | 16 | `color` on the one-series `PixaLineChart` and `PixaBarChart` |
 | 17 | `PixaSwipeActions(start, end, group)`: swipe to reveal delete on the left and a positive action on the right |
 | 18 | `PixaText(onTextLayout)`, so an app can tell when text overflows `maxLines`; the expandable text itself (row 18 below) is not built yet |
+| 19 | `PixaPillNavBar(action, insets)` and `PixaPillNavItem(selectedColor, selectedContentColor)`; a long selected label gives way to the other icons; right-to-left covered by a snapshot and a test |
 
 ### Core (`:pixacompose`)
 
