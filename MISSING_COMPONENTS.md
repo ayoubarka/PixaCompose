@@ -12,7 +12,7 @@ Nothing here is decided: apply "Add nothing until a real app needs it" to each e
 The stand-ins are in the Petrilo repo (`PetriloApp-KMP`, branches `ui-refresh-step0` to
 `ui-refresh-step5`). Paths are under `shared/src/commonMain/kotlin/com/pixamob/petrilo/`.
 
-**Status (2026-12-08): all 16 built on branch `app-requests-petrilo`** (see ROADMAP 5h and
+**Status (2026-12-13): all 20 built on branch `app-requests-petrilo`** (see ROADMAP 5h and
 the showcase's `AccentsSection`). What was built, where it differs from the suggestion:
 
 | # | Built as |
@@ -35,6 +35,7 @@ the showcase's `AccentsSection`). What was built, where it differs from the sugg
 | 17 | `PixaSwipeActions(start, end, group)`: swipe to reveal delete on the left and a positive action on the right |
 | 18 | `PixaText(onTextLayout)`, so an app can tell when text overflows `maxLines`, and `PixaExpandableText(text, moreLabel, lessLabel, collapsedLines, style, color)` |
 | 19 | `PixaPillNavBar(action, insets)` and `PixaPillNavItem(selectedColor, selectedContentColor)`; a long selected label gives way to the other icons; right-to-left covered by a snapshot and a test |
+| 20 | `PixaTimelineRow(first, last, node, color) { }` |
 
 ### Core (`:pixacompose`)
 
@@ -64,6 +65,7 @@ the showcase's `AccentsSection`). What was built, where it differs from the sugg
 | 17 | Row swipe actions in place of inline delete and edit buttons | Reveal (not fire) one action per side: delete at the start, away from a right thumb; edit or done at the end; one open row per list; screen-reader actions | Trash icon buttons in each row | Reminders, history, attachments, sharing | `PixaSwipeRow` fires delete on the swipe and has no end action |
 | 18 | Expandable text with a preview | `PixaExpandableText(text, collapsedLines = 2, moreLabel, lessLabel)`: shows the first lines with "More" only when the text overflows, expands and collapses with motion. `PixaAccordionItem` hides its content entirely under a heading, so it cannot show a preview | `ExpandableNote` in `ui/components/ExpandableNote.kt` (`PixaText(maxLines, onTextLayout)` + `animateContentSize` + a ghost text button) | Health history notes | Needed `PixaText(onTextLayout)` first, added |
 | 19 | Floating pill bottom bar: a rounded capsule detached from the screen edge, icon-only tabs, the active one growing into a soft pill with icon and label, and an optional round primary button detached beside it | Extend `PixaPillNavBar`, which already has the floating capsule, the animated icon-to-label pill, selected state, labels for screen readers and theme tokens. Missing: (a) `action` slot for a button beside the capsule, the capsule then filling the rest of the width with its tabs spread; (b) `selectedColor` and `selectedContentColor` on `PixaPillNavItem` (the pill is always `primary`, so no soft white pill on a grey capsule); (c) a long label giving way to the other icons on narrow phones (it is measured without a limit); (d) an insets option (today the app adds `navigationBarsPadding()`); (e) an RTL snapshot (the layout mirrors by construction, but nothing tests it) | None yet; the app uses `PixaBottomBar` and a separate `PixaFab` in `App.kt` | Main shell (Home, Health, Records, Reminders, and the add button) | Reference: the owner's picture of a fitness app bar, a Home pill with its label, three icon tabs and a round + button |
+| 20 | A timeline row for a lazy list: a line and a node per item, the line broken between groups such as months. `PixaTimeline` is a whole `Column` with done and current states | `PixaTimelineRow(first, last, node, color) { }` | `TimelineEntry` in `ui/log/HistoryList.kt` (a line drawn behind an `IconTile`) | Health log history and its "See all" sheet | Listed in Petrilo's own `MISSING_COMPONENTS.md` first |
 
 ### Probably app-only (the owner decides)
 

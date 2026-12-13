@@ -1,19 +1,27 @@
 package com.pixamob.pixacompose.showcase
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.use
 import com.pixamob.pixacompose.components.PixaExpandableText
+import com.pixamob.pixacompose.components.PixaTimelineRow
+import com.pixamob.pixacompose.primitives.PixaText
 import com.pixamob.pixacompose.styles.PixaStyles
 import com.pixamob.pixacompose.theme.PixaTheme
 import kotlin.test.Test
@@ -92,5 +100,21 @@ class TapTest {
     fun expandableTextHasNoButtonWhenTheTextFits() {
         assertTrue(noteHeight("Fine.", taps = 0) < noteHeight(LongNote, taps = 0) / 2)
         assertEquals(noteHeight("Fine.", taps = 0), noteHeight("Fine.", taps = 1))
+    }
+
+    @Test
+    fun timelineRowsMeetAndCentreTheirNodes() {
+        val node = mutableListOf<Float>()
+        var height = 0
+        tap(emptyList()) {
+            PixaTimelineRow(
+                first = true,
+                last = false,
+                node = { Box(Modifier.size(32.dp).onGloballyPositioned { node += it.boundsInRoot().center.y }) },
+                modifier = Modifier.heightIn(min = 64.dp).onSizeChanged { height = it.height },
+            ) { PixaText("12 Dec") }
+        }
+        assertEquals(128, height)
+        assertEquals(64f, node.last())
     }
 }
