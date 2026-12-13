@@ -30,6 +30,7 @@ class SectionSnapshotTest {
         Triple("data", 1300, { DataSection() }),
         Triple("entry", 2300, { EntrySection() }),
         Triple("pillnav", 1080, { PillNavSection() }),
+        Triple("history", 1100, { HistorySection() }),
     )
 
     @Test

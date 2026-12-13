@@ -163,6 +163,8 @@ fun ShowcaseApp(
 
             AccentsSection()
 
+            HistorySection()
+
             EntrySection()
 
             FormsSection()

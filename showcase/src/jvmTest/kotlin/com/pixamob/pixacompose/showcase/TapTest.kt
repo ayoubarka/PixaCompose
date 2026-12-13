@@ -8,14 +8,17 @@ import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.use
+import com.pixamob.pixacompose.components.PixaExpandableText
 import com.pixamob.pixacompose.styles.PixaStyles
 import com.pixamob.pixacompose.theme.PixaTheme
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /** Taps on laid-out components, checked by what they call back and how tall they become. */
 class TapTest {
@@ -57,5 +60,37 @@ class TapTest {
         }
         assertEquals(3, picked)
         assertEquals(1, added)
+    }
+
+    /** Height in pixels of a note folded to two lines, after tapping its button [taps] times. */
+    private fun noteHeight(text: String, taps: Int): Int {
+        var height = 0
+        // The button sits under two lines of text, its label near the start.
+        var button = 0
+        tap(emptyList()) { Note(text) { button = it } }
+        val folded = button
+        repeat(taps) { tapped ->
+            val times = List(tapped + 1) { if (it % 2 == 0) folded else height }
+            tap(times.map { Offset(40f, it - 20f) }) { Note(text) { height = it } }
+        }
+        return if (taps == 0) folded else height
+    }
+
+    @Composable
+    private fun Note(text: String, onHeight: (Int) -> Unit) {
+        PixaExpandableText(text, moreLabel = "More", lessLabel = "Less", modifier = Modifier.onSizeChanged { onHeight(it.height) })
+    }
+
+    @Test
+    fun expandableTextOpensAndFoldsBack() {
+        val folded = noteHeight(LongNote, taps = 0)
+        assertTrue(noteHeight(LongNote, taps = 1) > folded)
+        assertEquals(folded, noteHeight(LongNote, taps = 2))
+    }
+
+    @Test
+    fun expandableTextHasNoButtonWhenTheTextFits() {
+        assertTrue(noteHeight("Fine.", taps = 0) < noteHeight(LongNote, taps = 0) / 2)
+        assertEquals(noteHeight("Fine.", taps = 0), noteHeight("Fine.", taps = 1))
     }
 }

@@ -62,6 +62,7 @@ The test for every change: a new style must never require editing a component.
   - Added after: `PixaPillNavBar(action, insets)` (full-width capsule beside a button, such as a `PixaFab`) and `PixaPillNavItem(selectedColor, selectedContentColor)`.
   - Added after: `PixaDayStrip`, a free-scrolling day strip that keeps today (or the chosen day) centred.
   - Added after: `PixaSwipeActions` with `PixaSwipeAction` and `PixaSwipeGroup`: a row that swipes to reveal destructive actions at the start (left in LTR, away from a right thumb) and positive ones at the end, ghost by default, rows at least 64 dp; a swipe only reveals, a tap runs; one row open per group; custom screen-reader actions.
+  - Added after: `PixaExpandableText`, a preview of a long text with More and Less only when it overflows.
   - Not done: `labelLast` on bar charts, the tap marker also lists the `labelLast` point.
 - [ ] **6. Polish** - pixel-diff snapshot tests, docs site, 2.0.0 release.
 

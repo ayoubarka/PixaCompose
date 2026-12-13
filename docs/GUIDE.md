@@ -126,6 +126,7 @@ Trailing lambdas are content slots.
 | `PixaDayStrip(selected, onSelect, today, daysBefore, daysAfter, color, tileColor, selectedColor, labels, dots, description)` | Day tiles that scroll freely around `today`, which opens centred on screen; a tapped or newly `selected` day glides to the centre, and clearing `selected` brings today back. The selected tile sits on `selectedColor` (a soft fill of `color`) with text and outline in `color`, today is outlined in `color`, others sit on `tileColor` (the card colour) with the container outline; up to three `dots` per day; the ends fade. For a day filter such as a reminders list. |
 | `PixaStepper(steps, current)` | Numbered steps of a flow. |
 | `PixaTimeline(steps, current, indicator) { index -> }` | Vertical stepper: a dot and line per step with content beside it. Steps before `current` are done, `current` is outlined, later ones muted; pass `current = steps` when all are done. `indicator` replaces the check/number in a dot. |
+| `PixaExpandableText(text, moreLabel, lessLabel, collapsedLines, style, color)` | A text cut to `collapsedLines` (2) with a More button only when it does not fit; tapping opens it in full and Less folds it back. For notes in a list. |
 | `PixaAccordionItem(expanded, onExpandedChange, title) { }` | Collapsible section. |
 
 ### Forms
