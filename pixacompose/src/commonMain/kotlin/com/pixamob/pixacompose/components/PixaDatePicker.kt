@@ -18,7 +18,8 @@ import kotlinx.datetime.number
 
 /**
  * A field that opens a [PixaCalendar] in a popover and closes when a day is picked. The caller
- * owns the date and whether the popover is open.
+ * owns the date and whether the popover is open. A tap on the calendar's title picks the month
+ * and one of [years] directly.
  *
  * ```
  * PixaDatePicker(date, { date = it }, open, { open = it })
@@ -36,6 +37,7 @@ public fun PixaDatePicker(
     today: LocalDate = remember { currentDate() },
     firstDayOfWeek: DayOfWeek = DayOfWeek.MONDAY,
     isEnabled: (LocalDate) -> Boolean = { true },
+    years: IntRange = today.year - 100..today.year + 20,
     labels: PixaDateLabels = PixaDateLabels.English,
     /** How the picked date is written in the field, e.g. "12 Nov 2026". */
     format: (LocalDate) -> String = { "${it.day} ${labels.months[it.month.number - 1].take(3)} ${it.year}" },
@@ -64,6 +66,7 @@ public fun PixaDatePicker(
                 firstDayOfWeek = firstDayOfWeek,
                 isEnabled = isEnabled,
                 labels = labels,
+                years = years,
             )
         }
     }

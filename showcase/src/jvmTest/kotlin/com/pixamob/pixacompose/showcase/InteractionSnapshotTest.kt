@@ -25,6 +25,7 @@ import com.pixamob.pixacompose.charts.PixaBarChart
 import com.pixamob.pixacompose.charts.PixaLineChart
 import com.pixamob.pixacompose.components.PixaButton
 import com.pixamob.pixacompose.components.PixaButtonVariant
+import com.pixamob.pixacompose.components.PixaCalendar
 import com.pixamob.pixacompose.components.PixaPillNavBar
 import com.pixamob.pixacompose.components.PixaPillNavItem
 import com.pixamob.pixacompose.components.PixaSlider
@@ -34,6 +35,7 @@ import com.pixamob.pixacompose.primitives.PixaText
 import com.pixamob.pixacompose.styles.PixaStyles
 import com.pixamob.pixacompose.theme.PixaStyle
 import com.pixamob.pixacompose.theme.PixaTheme
+import kotlinx.datetime.LocalDate
 import org.jetbrains.skia.EncodedImageFormat
 import java.io.File
 import kotlin.test.Test
@@ -138,6 +140,27 @@ class InteractionSnapshotTest {
         val with = changedByPress(ripple = true, name = "minimal-pillnav-ripple")
         val without = changedByPress(ripple = false)
         assertTrue(with > without + 2_000, "with ripple $with, without $without")
+    }
+
+    /** The calendar with its title tapped: years beside months. */
+    @Test
+    fun rendersCalendarChoosingMonth() {
+        for (style in PixaStyles.all) {
+            ImageComposeScene(600, 800, Density(2f)) {
+                PixaTheme(style, darkTheme = false) {
+                    Box(Modifier.fillMaxSize().background(PixaTheme.colors.background)) {
+                        PixaCalendar(LocalDate(2026, 11, 12), {}, years = 1926..2026, isEnabled = { it <= LocalDate(2026, 11, 12) })
+                    }
+                }
+            }.use { scene ->
+                scene.render()
+                scene.sendPointerEvent(PointerEventType.Press, Offset(280f, 36f), timeMillis = 0)
+                scene.render(16_000_000)
+                scene.sendPointerEvent(PointerEventType.Release, Offset(280f, 36f), timeMillis = 16)
+                for (millis in 32L..96L step 16) scene.render(millis * 1_000_000)
+                save(scene, "${style.name.lowercase()}-calendar-months")
+            }
+        }
     }
 
     private fun scene(style: PixaStyle, height: Int, content: @Composable () -> Unit) =

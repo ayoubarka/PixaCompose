@@ -22,11 +22,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.use
 import com.pixamob.pixacompose.components.PixaBottomBar
 import com.pixamob.pixacompose.components.PixaBottomBarItem
+import com.pixamob.pixacompose.components.PixaCalendar
 import com.pixamob.pixacompose.components.PixaExpandableText
 import com.pixamob.pixacompose.components.PixaTimelineRow
 import com.pixamob.pixacompose.primitives.PixaText
 import com.pixamob.pixacompose.styles.PixaStyles
 import com.pixamob.pixacompose.theme.PixaTheme
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.number
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -119,6 +122,26 @@ class TapTest {
         }
         assertEquals(128, height)
         assertEquals(64f, node.last())
+    }
+
+    /** Title, an earlier year, March (second row, first column), then the first cell of the third week. */
+    @Test
+    fun calendarJumpsToAYearAndMonth() {
+        val shown = mutableListOf<LocalDate>()
+        var picked: LocalDate? = null
+        tap(listOf(Offset(280f, 48f), Offset(90f, 200f), Offset(280f, 255f), Offset(40f, 400f))) {
+            PixaCalendar(
+                selected = LocalDate(2026, 11, 12),
+                onSelect = { picked = it },
+                years = 1926..2026,
+                onMonthChange = { shown += it; true },
+            )
+        }
+        assertEquals(2, shown.size)
+        assertTrue(shown[0].year < 2026)
+        assertEquals(11, shown[0].month.number)
+        assertEquals(LocalDate(shown[0].year, 3, 1), shown[1])
+        assertEquals(shown[1].year to shown[1].month, picked?.let { it.year to it.month })
     }
 
     @Test

@@ -65,6 +65,7 @@ The test for every change: a new style must never require editing a component.
   - Added after: `PixaExpandableText`, a preview of a long text with More and Less only when it overflows.
   - Added after: `PixaTimelineRow`, one timeline row for a lazy list, its line broken between groups.
   - Added after: an optional `ripple`, on by default, on `PixaPillNavBar` and `PixaBottomBar` (off by default on the `selected` form of `PixaSurface`); it is drawn by the library, on top of the style's press effect. The pill bar's selected colours switch at once, only the label animates.
+  - Added after: `years` on `PixaCalendar` and `PixaDatePicker`: the title opens the years beside the twelve months; on by default in the picker. `PixaDateLabels` gained `chooseMonth`.
   - Not done: `labelLast` on bar charts, the tap marker also lists the `labelLast` point.
 - [ ] **6. Polish** - pixel-diff snapshot tests, docs site, 2.0.0 release.
 

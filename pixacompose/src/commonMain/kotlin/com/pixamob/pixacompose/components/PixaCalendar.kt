@@ -1,5 +1,6 @@
 package com.pixamob.pixacompose.components
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.BoxScope
@@ -20,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -54,6 +56,8 @@ public class PixaDateLabels(
     /** Screen-reader actions of [PixaWeekStrip]. */
     public val previousWeek: String = "Previous week",
     public val nextWeek: String = "Next week",
+    /** Screen-reader action of the title that opens the months and years. */
+    public val chooseMonth: String = "Choose month and year",
 ) {
     public companion object {
         public val English: PixaDateLabels = PixaDateLabels(
@@ -86,7 +90,9 @@ internal fun currentDate(): LocalDate =
  * owns [selected]. Days for which [isEnabled] is false are dimmed and cannot be picked.
  *
  * @param onSelect null for a calendar that only shows days, such as a month of moods.
- * @param onMonthChange called with the first day of the month a button is about to show;
+ * @param years with a range, the title is a button that swaps the days for a list of these years
+ * beside the twelve months, for dates far away such as a birthday. Null leaves a plain title.
+ * @param onMonthChange called with the first day of the month that is about to show;
  * return false to stay, for example to show a paywall instead.
  * @param day draws each day cell itself (fill, content, outline), such as a face on a coloured
  * square. Null draws the date, with the selected and today fills.
@@ -101,6 +107,7 @@ public fun PixaCalendar(
     isEnabled: (LocalDate) -> Boolean = { true },
     labels: PixaDateLabels = PixaDateLabels.English,
     size: PixaCalendarSize = PixaCalendarSize.Md,
+    years: IntRange? = null,
     onMonthChange: (LocalDate) -> Boolean = { true },
     day: (@Composable BoxScope.(PixaCalendarDay) -> Unit)? = null,
 ) {
@@ -108,24 +115,48 @@ public fun PixaCalendar(
     val colors = PixaTheme.colors
     val typography = PixaTheme.typography
     var month by remember { mutableStateOf((selected ?: today).let { LocalDate(it.year, it.month, 1) }) }
+    var choosingMonth by remember { mutableStateOf(false) }
+    fun show(next: LocalDate): Boolean = onMonthChange(next).also { if (it) month = next }
     val leadingBlanks = (month.dayOfWeek.isoDayNumber - firstDayOfWeek.isoDayNumber + DaysInWeek) % DaysInWeek
     val daysInMonth = month.daysUntil(month.plus(1, DateTimeUnit.MONTH))
 
     Column(modifier.width(cellSize * DaysInWeek), verticalArrangement = Arrangement.spacedBy(PixaTheme.spacing.xs)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             PixaButton(
-                onClick = { month.minus(1, DateTimeUnit.MONTH).let { if (onMonthChange(it)) month = it } },
+                onClick = { show(month.minus(1, DateTimeUnit.MONTH)) },
                 variant = PixaButtonVariant.Ghost,
                 size = PixaButtonSize.Sm,
             ) { PixaIcon(PixaIcons.ChevronLeft, contentDescription = labels.previousMonth, size = 16.dp) }
             Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                PixaText("${labels.months[month.month.number - 1]} ${month.year}", style = typography.label)
+                val title = "${labels.months[month.month.number - 1]} ${month.year}"
+                if (years == null) {
+                    PixaText(title, style = typography.label)
+                } else {
+                    val turn by animateFloatAsState(if (choosingMonth) 180f else 0f, PixaTheme.motion.state.spec())
+                    PixaButton(onClick = { choosingMonth = !choosingMonth }, variant = PixaButtonVariant.Ghost, size = PixaButtonSize.Sm) {
+                        PixaText(title, style = typography.label, maxLines = 1)
+                        PixaIcon(PixaIcons.ChevronDown, contentDescription = labels.chooseMonth, modifier = Modifier.rotate(turn), size = 16.dp)
+                    }
+                }
             }
             PixaButton(
-                onClick = { month.plus(1, DateTimeUnit.MONTH).let { if (onMonthChange(it)) month = it } },
+                onClick = { show(month.plus(1, DateTimeUnit.MONTH)) },
                 variant = PixaButtonVariant.Ghost,
                 size = PixaButtonSize.Sm,
             ) { PixaIcon(PixaIcons.ChevronRight, contentDescription = labels.nextMonth, size = 16.dp) }
+        }
+        if (years != null && choosingMonth) {
+            MonthYearPicker(
+                month = month,
+                years = years,
+                isEnabled = isEnabled,
+                labels = labels,
+                // The weekday row, the six weeks and the gaps between them.
+                height = cellSize * (WeekRows + 1) + PixaTheme.spacing.xs * WeekRows,
+                onYear = { show(LocalDate(it, month.month, 1)) },
+                onMonth = { if (show(LocalDate(month.year, it, 1))) choosingMonth = false },
+            )
+            return@Column
         }
         Row {
             repeat(DaysInWeek) { column ->
