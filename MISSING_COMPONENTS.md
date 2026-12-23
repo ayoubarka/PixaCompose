@@ -18,7 +18,9 @@ The stand-ins are in the Petrilo repo, branch `claude/project-thread-m5z66j`, un
 | Step progress for a short flow: equal thin segments, done ones full, the rest faint | Requested | `segments` on `PixaProgress` draws a day course with a caption; this is thinner, takes any content colour and says "Step 2 of 4". Perhaps `PixaStepProgress(steps, current, color, contentDescription)` | `StepSegments` in `ui/onboarding/SetupHeader.kt` |
 | Picture option tile: a cut-out picture that rises above its own coloured tile, a label pill, a check when selected | Requested | `PixaOptionTile` with a `picture` slot allowed to overflow, `color`, and the selected border and check it already has | `PetTile` in `ui/onboarding/KindStep.kt` |
 | Display text on one line that shrinks to the width | Requested | `PixaFitText(maxLines = 1, minSize, maxSize)`; today it only keeps words whole and wraps | `BigWord` in `ui/components/PetStage.kt` |
-| An icon whose parts move once when it appears or changes | Requested | A play-once `PixaAnimatedIcon(playKey) { progress -> }`, still under reduced motion; or a Lottie player as its own module, if the owner wants the library | `MotionIcon` in `ui/onboarding/MotionIcons.kt` |
+| An icon whose parts move once when it appears or changes | Requested | A play-once `PixaAnimatedIcon(playKey) { progress -> }`, still under reduced motion; or a Lottie player as its own module, if the owner wants the library | `MotionIcon` in `ui/components/MotionIcons.kt` |
+| A button in another shape than `shapes.md` | Requested | `shape: Shape = PixaTheme.shapes.md` on `PixaButton`, with `border` for provider buttons | `PillButton` in `ui/components/PillButton.kt` |
+| A small two-way switch in a pill (kg or lb), as a radio group | Requested | `PixaTabs` is for pages. Perhaps `PixaSegmentedControl(options, selected, onSelect)` | `UnitSwitch` in `ui/onboarding/WeightStep.kt` |
 
 ## From Petrilo and RepVolta, review of both apps (2026-12-23)
 
