@@ -33,7 +33,9 @@ import com.pixamob.pixacompose.components.PixaButtonVariant
 import com.pixamob.pixacompose.components.PixaCard
 import com.pixamob.pixacompose.components.PixaDisplayText
 import com.pixamob.pixacompose.components.PixaHeroPanel
+import com.pixamob.pixacompose.components.PixaPictureOption
 import com.pixamob.pixacompose.components.PixaPictureTile
+import com.pixamob.pixacompose.components.PixaSwatchPicker
 import com.pixamob.pixacompose.components.PixaSegmentedControl
 import com.pixamob.pixacompose.components.PixaStepProgress
 import com.pixamob.pixacompose.primitives.PixaSurface
@@ -63,6 +65,19 @@ fun HeroSection() {
             ) { PixaText(name, maxLines = 1, overflow = TextOverflow.Ellipsis) }
         }
     }
+
+    PixaText("Picture options and colour swatches", style = PixaTheme.typography.h3)
+    var shape by remember { mutableIntStateOf(1) }
+    Row(horizontalArrangement = Arrangement.spacedBy(PixaTheme.spacing.sm)) {
+        listOf("Round", "Tall", "Long name").forEachIndexed { index, name ->
+            PixaPictureOption(shape == index, { shape = index }, Modifier.weight(1f), picture = { Blob(Modifier.size(56.dp, 64.dp)) }) {
+                PixaText(name, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+    }
+    var swatch by remember { mutableIntStateOf(0) }
+    val swatches = PixaTheme.colors.categories
+    PixaSwatchPicker(swatches.indices.toList(), swatch, { swatch = it }, color = { swatches[it] }, label = { "Colour ${it + 1}" })
 
     PixaText("Step progress, segmented control, animated icon", style = PixaTheme.typography.h3)
     PixaStepProgress(steps = 4, current = 1, contentDescription = "Step 2 of 4")

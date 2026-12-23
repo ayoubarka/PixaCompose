@@ -15,7 +15,9 @@ import androidx.compose.ui.use
 import com.pixamob.pixacompose.components.PixaAnimatedIcon
 import com.pixamob.pixacompose.components.PixaAvatar
 import com.pixamob.pixacompose.components.PixaAvatarTabs
+import com.pixamob.pixacompose.components.PixaPictureOption
 import com.pixamob.pixacompose.components.PixaSegmentedControl
+import com.pixamob.pixacompose.components.PixaSwatchPicker
 import com.pixamob.pixacompose.primitives.PixaText
 import com.pixamob.pixacompose.styles.PixaStyles
 import com.pixamob.pixacompose.theme.PixaTheme
@@ -55,6 +57,30 @@ class ChoiceTest {
         assertEquals("B", segmentAt(700f))
         assertEquals("A", segmentAt(700f, rtl = true))
         assertEquals(null, segmentAt(700f, enabled = false))
+    }
+
+    private fun swatchAt(x: Float, y: Float = 40f, rtl: Boolean = false, enabled: Boolean = true): Int? {
+        var got: Int? = null
+        tap(x, y, rtl) {
+            PixaSwatchPicker(List(10) { it }, null, { got = it }, { androidx.compose.ui.graphics.Color.Red }, { "Colour $it" }, Modifier.fillMaxWidth(), enabled)
+        }
+        return got
+    }
+
+    @Test
+    fun swatchesWrapAndMirror() {
+        // Seven fit in 400 dp; the eighth starts the next row.
+        assertEquals(0, swatchAt(48f))
+        assertEquals(0, swatchAt(752f, rtl = true))
+        assertEquals(7, swatchAt(48f, y = 152f))
+        assertEquals(null, swatchAt(48f, enabled = false))
+    }
+
+    @Test
+    fun aPictureOptionIsPickedAnywhereOnIt() {
+        var picked = false
+        tap(700f, 180f) { PixaPictureOption(false, { picked = true }, Modifier.fillMaxWidth(), picture = {}) { PixaText("Round") } }
+        assertTrue(picked)
     }
 
     private fun tabAt(x: Float, selected: Int = 0, rtl: Boolean = false): String? {

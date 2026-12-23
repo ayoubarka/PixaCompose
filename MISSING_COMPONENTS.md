@@ -22,6 +22,8 @@ The stand-ins are in the Petrilo repo, branch `claude/project-thread-m5z66j`, un
 | A button in another shape than `shapes.md` | **Built**: `PixaShapes.roles.button` for all, `PixaButton(shape, border)` for one (5k) | | None |
 | A sheet with a close button, a fixed title and fixed actions | **Built**: `PixaSheet(header, closeLabel, footer, scrollable)` (5k) | | None; `AppSheet` only passes Petrilo's words |
 | One corner for every field, and one for segmented tracks | **Built**: `PixaShapes.roles.field`, `segmented` and `segment`; `PixaDatePicker` no longer takes the button's shape | | None |
+| One colour out of a few as round swatches | **Built**: `PixaSwatchPicker` | | None |
+| A small picture with a caption in a grid, marked by its outline only | **Built**: `PixaPictureOption` | | None |
 | A small two-way switch in a pill | **Built**: `PixaSegmentedControl` (5k) | | None |
 | Hero panel with a hanging card | **Built**: `PixaHeroPanel` (5k) | | None |
 | Avatar tabs on tiles, with a fixed "add" | **Built**: `PixaAvatarTabs` (5k) | | None |
