@@ -23,6 +23,13 @@ The stand-ins are in the Petrilo repo, branch `claude/project-thread-m5z66j`, un
 | A small two-way switch in a pill | **Built**: `PixaSegmentedControl` (5k) | | None |
 | Hero panel with a hanging card | **Built**: `PixaHeroPanel` (5k) | | None |
 | Avatar tabs on tiles, with a fixed "add" | **Built**: `PixaAvatarTabs` (5k) | | None |
+| A round, larger checkbox in a given colour | **Built**: `PixaCheckbox(size, shape, color, contentColor)` | | None |
+| Which part of a cropped picture shows | **Built**: `PixaImage(alignment)` | | None |
+| Chips with a plain fill while unselected | **Built**: `PixaChip(unselectedColor)` | | None |
+| Colour of what is inside a progress ring | **Built**: `PixaCircularProgress(contentColor)` | | None |
+| A selected tile told apart by its outline alone | **Built**: `PixaActionTile(selectedColor)` | | None |
+| Long tab labels on a narrow bar | **Built**: `PixaPillNavBar` leaves out a label that would be cut | | None |
+| The dimmed area behind a sheet was an unnamed button to screen readers | **Fixed**: it answers touch only; the panel keeps its dismiss action | | None |
 
 ## From Petrilo and RepVolta, review of both apps (2026-12-23)
 

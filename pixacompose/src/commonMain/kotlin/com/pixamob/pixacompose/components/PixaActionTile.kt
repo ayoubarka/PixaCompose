@@ -23,8 +23,8 @@ internal const val SelectedTileScale: Float = 1.04f
 
 /**
  * A tappable [PixaIconTile] with a short label under it, for a grid of quick actions or a
- * picker of types. With [selected] set it works as one option of many: it takes a fill and an
- * outline of [color]. Keep [onClick]'s action and the label short; the icon carries the meaning.
+ * picker of types. With [selected] set it works as one option of many: it takes a fill
+ * of [selectedColor] and an outline of [color]. Keep [onClick]'s action and the label short; the icon carries the meaning.
  * For a label that may meet a long word, such as in another language, use [PixaFitText].
  *
  * ```
@@ -39,6 +39,8 @@ public fun PixaActionTile(
     modifier: Modifier = Modifier,
     color: Color = PixaTheme.colors.primary,
     selected: Boolean = false,
+    /** Fill while [selected]; pass the card colour for a tile told apart by its outline alone. */
+    selectedColor: Color = tintFill(color),
     enabled: Boolean = true,
     /** Size of the icon inside the tile; see [PixaIconTile]. */
     iconSize: Dp = PixaIconTileSize.Md.iconSize,
@@ -54,7 +56,7 @@ public fun PixaActionTile(
         modifier = modifier.graphicsLayer { scaleX = scale; scaleY = scale },
         enabled = enabled,
         role = Role.Button,
-        color = if (selected) tintFill(color) else colors.card,
+        color = if (selected) selectedColor else colors.card,
         contentColor = colors.cardForeground,
         shape = PixaTheme.shapes.tile,
         border = if (selected) selectedBorder(color) else containerBorder(),

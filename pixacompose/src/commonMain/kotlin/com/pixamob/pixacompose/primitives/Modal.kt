@@ -13,7 +13,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.dismiss
-import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.window.Dialog
 import com.pixamob.pixacompose.components.ModalToasts
@@ -46,9 +45,9 @@ internal fun Modal(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .pointerInput(onDismissRequest) { detectTapGestures { onDismissRequest() } }
-                // Screen readers can reach the backdrop tap too.
-                .semantics { onClick { onDismissRequest(); true } },
+                // For touch only: a full-screen button without a name says nothing to a screen reader.
+                // Those close it with back, escape or the dismiss action on the panel below.
+                .pointerInput(onDismissRequest) { detectTapGestures { onDismissRequest() } },
             contentAlignment = contentAlignment,
         ) {
             AnimatedVisibility(visibleState = state, enter = enter, exit = exit) {
