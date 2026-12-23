@@ -25,6 +25,7 @@ import com.pixamob.pixacompose.components.PixaMenuItem
 import com.pixamob.pixacompose.components.PixaPopover
 import com.pixamob.pixacompose.components.PixaSeparator
 import com.pixamob.pixacompose.components.PixaSheet
+import com.pixamob.pixacompose.components.PixaTextarea
 import com.pixamob.pixacompose.components.PixaToastState
 import com.pixamob.pixacompose.components.PixaToastVariant
 import com.pixamob.pixacompose.components.PixaTooltip
@@ -107,8 +108,14 @@ fun OverlaysSection(toasts: PixaToastState, initiallyOpen: OverlayDemo? = null) 
         }
     }
 
-    PixaSheet(visible = open == OverlayDemo.FormSheet, onDismissRequest = close) {
-        PixaText("Add weight", style = PixaTheme.typography.h3)
+    PixaSheet(
+        visible = open == OverlayDemo.FormSheet,
+        onDismissRequest = close,
+        header = { PixaText("Add weight", style = PixaTheme.typography.h3) },
+        closeLabel = "Close",
+        footer = { PixaButton(onClick = close, modifier = Modifier.fillMaxWidth()) { PixaText("Save") } },
+        scrollable = true,
+    ) {
         var weight by remember { mutableStateOf("") }
         PixaField(label = "Weight in kg") {
             PixaInput(
@@ -119,8 +126,7 @@ fun OverlaysSection(toasts: PixaToastState, initiallyOpen: OverlayDemo? = null) 
             )
         }
         var note by remember { mutableStateOf("") }
-        PixaField(label = "Note") { PixaInput(note, { note = it }, placeholder = "After breakfast") }
-        PixaButton(onClick = close, modifier = Modifier.fillMaxWidth()) { PixaText("Save") }
+        PixaField(label = "Note") { PixaTextarea(note, { note = it }, placeholder = "After breakfast") }
     }
 
     PixaSheet(visible = open == OverlayDemo.Sheet, onDismissRequest = close) {

@@ -162,7 +162,7 @@ Trailing lambdas are content slots.
 | Component | Use |
 |---|---|
 | `PixaInput(value, onValueChange, placeholder, leading, trailing, isError, keyboardOptions, ...)` | Single-line field. |
-| `PixaTextarea(value, onValueChange, placeholder, minLines, maxLines, isError)` | Multi-line field. |
+| `PixaTextarea(value, onValueChange, placeholder, minLines, maxLines, isError)` | Multi-line field, at least 3 lines tall unless `minLines` says otherwise; past `maxLines` (8) the text scrolls inside. |
 | `PixaField(label, helper, error) { }` | Label, helper and error around a control; inputs inside turn red when `error` is set and are named after `label` for screen readers. An app's own control can read `LocalPixaFieldLabel`. |
 | `PixaCodeInput(value, onValueChange, length)` | Verification code boxes, digits only. |
 | `PixaCheckbox(checked, onCheckedChange, contentDescription, size, shape, color, contentColor)` / `PixaSwitch(checked, onCheckedChange)` / `PixaRadioButton(selected, onClick)` | Toggles. The checkbox takes a `size` and `shape`, such as `shapes.full` for the round tick of a to-do list. They have no label; put a `PixaText` next to them. |
@@ -197,7 +197,7 @@ All take `visible` and `onDismissRequest` and stay composed so they can animate 
 | Component | Use |
 |---|---|
 | `PixaDialog(visible, onDismissRequest) { }` | Centered modal. |
-| `PixaSheet(visible, onDismissRequest) { }` | Bottom sheet; drag down to dismiss. Rides up with the keyboard and keeps its content above the gesture bar, so forms work inside it; do not add `imePadding()`. A scrolling list inside conflicts with the drag. |
+| `PixaSheet(visible, onDismissRequest, header, closeLabel, footer, scrollable) { }` | Bottom sheet; drag down to dismiss. `header` and `footer` stay in place while `scrollable` content scrolls between them; `closeLabel` adds a close button beside the header. Rides up with the keyboard and keeps its content above the gesture bar, so forms work inside it; do not add `imePadding()`. A scrolling list inside conflicts with the drag. |
 | `PixaPopover(visible, onDismissRequest, side) { }` | Panel anchored to the layout it is declared in. |
 | `PixaMenu(visible, onDismissRequest) { PixaMenuItem(onClick) { } }` | Anchored action list. |
 | `PixaTooltip(tooltip = { }) { content }` | Hover on desktop, long press on touch. |
