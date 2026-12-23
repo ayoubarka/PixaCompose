@@ -110,6 +110,8 @@ public fun PixaCircularProgress(
     strokeWidth: Dp = 6.dp,
     color: Color = Color.Unspecified,
     trackColor: Color = Color.Unspecified,
+    /** The text and icon in the middle; set it when the ring sits on a colour of its own. */
+    contentColor: Color = PixaTheme.colors.foreground,
     /** Rounds the ends of the arc; false gives square ends. */
     roundCaps: Boolean = true,
     content: @Composable BoxScope.() -> Unit = {},
@@ -125,6 +127,6 @@ public fun PixaCircularProgress(
             .drawBehind { drawRing(indicator, track, fraction, strokeWidth.toPx(), inset = 0f, roundCaps) },
         contentAlignment = Alignment.Center,
     ) {
-        ProvideContentStyle(PixaTheme.colors.foreground, PixaTheme.typography.caption) { content() }
+        ProvideContentStyle(contentColor, PixaTheme.typography.caption) { content() }
     }
 }

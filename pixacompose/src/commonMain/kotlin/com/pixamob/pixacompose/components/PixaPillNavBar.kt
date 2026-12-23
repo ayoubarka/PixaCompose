@@ -33,6 +33,9 @@ import kotlin.math.roundToInt
 /** How much quieter unselected items are than the bar's content colour. */
 private const val IdleAlpha = 0.7f
 
+/** The room beside an icon in a bar that shares its width with an action. */
+private val FilledPadding = 10.dp
+
 /** True in a bar that shares its width with an action, where items sit tighter. */
 private val LocalFilled = staticCompositionLocalOf { false }
 
@@ -136,7 +139,8 @@ public fun RowScope.PixaPillNavItem(
         ripple = LocalRipple.current,
     ) {
         Row(
-            Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp).padding(horizontal = if (LocalFilled.current) PixaTheme.spacing.md else PixaTheme.spacing.lg),
+            // Beside an action the icons give a little width to the selected label.
+            Modifier.defaultMinSize(minWidth = if (LocalFilled.current) 44.dp else 48.dp, minHeight = 48.dp).padding(horizontal = if (LocalFilled.current) FilledPadding else PixaTheme.spacing.lg),
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,
         ) {

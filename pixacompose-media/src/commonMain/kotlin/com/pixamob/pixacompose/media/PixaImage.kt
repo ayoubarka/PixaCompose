@@ -1,5 +1,6 @@
 package com.pixamob.pixacompose.media
 
+import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.runtime.Composable
@@ -31,6 +32,8 @@ public fun PixaImage(
     modifier: Modifier = Modifier,
     shape: Shape = PixaTheme.shapes.md,
     contentScale: ContentScale = ContentScale.Crop,
+    /** Which part of the image stays when it is cropped. */
+    alignment: Alignment = Alignment.Center,
     placeholder: @Composable BoxScope.() -> Unit = { PixaSkeleton(Modifier.matchParentSize(), RectangleShape) },
     error: @Composable BoxScope.() -> Unit = {
         PixaSurface(Modifier.matchParentSize(), color = PixaTheme.colors.muted, shape = RectangleShape) {}
@@ -43,6 +46,7 @@ public fun PixaImage(
             contentDescription = contentDescription,
             modifier = Modifier.matchParentSize(),
             contentScale = contentScale,
+            alignment = alignment,
             onState = { state = it },
         )
         when (state) {

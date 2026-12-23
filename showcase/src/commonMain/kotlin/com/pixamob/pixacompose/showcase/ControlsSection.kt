@@ -61,6 +61,7 @@ fun ControlsSection() {
         PixaCheckbox(agree, { agree = it })
         PixaCheckbox(!agree, { agree = !it })
         PixaCheckbox(true, {}, enabled = false)
+        PixaCheckbox(agree, { agree = it }, size = 28.dp, shape = PixaTheme.shapes.full, color = PixaTheme.colors.success)
         PixaText("Accept terms", style = PixaTheme.typography.bodySmall)
     }
     Row(horizontalArrangement = gap, verticalAlignment = Alignment.CenterVertically) {
@@ -111,6 +112,7 @@ fun ControlsSection() {
             PixaChip(selected = filter == index, onClick = { filter = index }) { PixaText(label) }
         }
         PixaChip(selected = false, onClick = {}, enabled = false) { PixaText("Yoga") }
+        PixaChip(selected = false, onClick = {}, unselectedColor = PixaTheme.colors.card) { PixaText("Outlined") }
     }
 
     PixaText("Skeleton", style = PixaTheme.typography.h3)

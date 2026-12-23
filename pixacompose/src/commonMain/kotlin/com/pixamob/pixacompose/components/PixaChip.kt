@@ -22,7 +22,8 @@ import com.pixamob.pixacompose.theme.PixaTheme
  *
  * @param color an accent for a category chip: selected it fills the chip, with content in
  * [pixaContentOn]; unselected the chip takes a soft fill of it. Unspecified keeps the primary
- * and secondary colours.
+ * and secondary colours. [unselectedColor] is a plain fill for the unselected ones instead, with
+ * the style's card outline, such as white chips on a grey page.
  */
 @Composable
 public fun PixaChip(
@@ -31,16 +32,20 @@ public fun PixaChip(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     color: Color = Color.Unspecified,
+    unselectedColor: Color = Color.Unspecified,
     content: @Composable RowScope.() -> Unit,
 ) {
     val colors = PixaTheme.colors
     val accent = color.isSpecified
+    val plain = unselectedColor.isSpecified
     val fill = when {
+        !selected && plain -> unselectedColor
         !accent -> if (selected) colors.primary else colors.secondary
         selected -> color
         else -> tintFill(color)
     }
     val contentColor = when {
+        !selected && plain -> unselectedColor.pixaContentOn()
         !accent -> if (selected) colors.primaryForeground else colors.secondaryForeground
         selected -> color.pixaContentOn()
         else -> colors.cardForeground
@@ -53,7 +58,7 @@ public fun PixaChip(
         color = fill,
         contentColor = contentColor,
         shape = PixaTheme.shapes.full,
-        border = filledBorder(),
+        border = if (plain && !selected) containerBorder() else filledBorder(),
         contentAlignment = Alignment.Center,
     ) {
         ProvideContentStyle(contentColor, PixaTheme.typography.label) {
