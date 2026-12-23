@@ -54,7 +54,10 @@ public fun PixaInput(
     )
 }
 
-/** Multi-line text field that grows from [minLines] up to [maxLines]. */
+/**
+ * Multi-line text field, three lines tall by default whatever it holds: more text scrolls inside
+ * it, and at its end the drag goes on to the page. A larger [maxLines] lets it grow that far first.
+ */
 @Composable
 public fun PixaTextarea(
     value: String,
@@ -64,7 +67,7 @@ public fun PixaTextarea(
     readOnly: Boolean = false,
     placeholder: String? = null,
     minLines: Int = 3,
-    maxLines: Int = 8,
+    maxLines: Int = 3,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     keyboardActions: KeyboardActions = KeyboardActions.Default,
     isError: Boolean = LocalFieldInvalid.current,

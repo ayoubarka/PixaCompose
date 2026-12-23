@@ -126,6 +126,7 @@ public fun PixaCalendar(
                 onClick = { show(month.minus(1, DateTimeUnit.MONTH)) },
                 variant = PixaButtonVariant.Ghost,
                 size = PixaButtonSize.Sm,
+                shape = PixaTheme.shapes.full,
             ) { PixaIcon(PixaIcons.ChevronLeft, contentDescription = labels.previousMonth, size = 16.dp) }
             Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
                 val title = "${labels.months[month.month.number - 1]} ${month.year}"
@@ -143,6 +144,7 @@ public fun PixaCalendar(
                 onClick = { show(month.plus(1, DateTimeUnit.MONTH)) },
                 variant = PixaButtonVariant.Ghost,
                 size = PixaButtonSize.Sm,
+                shape = PixaTheme.shapes.full,
             ) { PixaIcon(PixaIcons.ChevronRight, contentDescription = labels.nextMonth, size = 16.dp) }
         }
         if (years != null && choosingMonth) {

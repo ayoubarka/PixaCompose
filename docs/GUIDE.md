@@ -125,7 +125,7 @@ Trailing lambdas are content slots.
 
 | Component | Use |
 |---|---|
-| `PixaButton(onClick, variant, size, loading, color, contentColor) { }` | Variants: Primary, Secondary, Outline, Ghost, Destructive. Sizes: Sm, Md, Lg. Put an icon in the content for an icon button. `loading = true` runs a light around the edge and ignores taps; the label stays. `color`/`contentColor` override the fill for brand buttons. |
+| `PixaButton(onClick, variant, size, loading, color, contentColor) { }` | Variants: Primary, Secondary, Outline, Ghost, Destructive. Sizes: Sm, Md, Lg. Put an icon in the content for an icon button; its corners are `PixaShapes.roles.button`, so pass `shape = PixaTheme.shapes.full` for a round one. `loading = true` runs a light around the edge and ignores taps; the label stays. `color`/`contentColor` override the fill for brand buttons. |
 | `PixaCard(color, contentColor, contentPadding, brush) { }` | Container. Pass a color for colored tiles, and `brush` for a gradient (set `contentColor`, e.g. `pixaContentOn()`); a bento layout is cards in rows and columns. Its outline follows `decoration.containerBorderWidth` (see Theme for flat cards). |
 | `PixaListItem(onClick, leading, trailing, supporting) { headline }` | One row of a list or settings screen. |
 | `PixaBadge(variant, color) { }` | Small status label. Variants: Primary, Secondary, Outline, Destructive, Soft (faint fill, text in the colour). `color` gives Primary and Soft an app accent; the text should still say the status. |
@@ -162,7 +162,7 @@ Trailing lambdas are content slots.
 | Component | Use |
 |---|---|
 | `PixaInput(value, onValueChange, placeholder, leading, trailing, isError, keyboardOptions, ...)` | Single-line field. |
-| `PixaTextarea(value, onValueChange, placeholder, minLines, maxLines, isError)` | Multi-line field, at least 3 lines tall unless `minLines` says otherwise; past `maxLines` (8) the text scrolls inside. |
+| `PixaTextarea(value, onValueChange, placeholder, minLines, maxLines, isError)` | Multi-line field, always 3 lines tall unless `minLines` and `maxLines` say otherwise; more text scrolls inside. |
 | `PixaField(label, helper, error) { }` | Label, helper and error around a control; inputs inside turn red when `error` is set and are named after `label` for screen readers. An app's own control can read `LocalPixaFieldLabel`. |
 | `PixaCodeInput(value, onValueChange, length)` | Verification code boxes, digits only. |
 | `PixaCheckbox(checked, onCheckedChange, contentDescription, size, shape, color, contentColor)` / `PixaSwitch(checked, onCheckedChange)` / `PixaRadioButton(selected, onClick)` | Toggles. The checkbox takes a `size` and `shape`, such as `shapes.full` for the round tick of a to-do list. They have no label; put a `PixaText` next to them. |

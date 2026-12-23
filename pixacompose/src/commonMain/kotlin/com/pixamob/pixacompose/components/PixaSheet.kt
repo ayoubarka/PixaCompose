@@ -192,7 +192,7 @@ public fun PixaSheet(
                         .padding(
                             start = spacing.xl,
                             end = spacing.xl,
-                            top = if (header != null || closeLabel != null) spacing.sm else spacing.md,
+                            top = if (header != null || closeLabel != null) spacing.xs else spacing.md,
                             bottom = if (footer != null) spacing.lg else spacing.xl,
                         ),
                     verticalArrangement = Arrangement.spacedBy(spacing.md),
@@ -218,7 +218,7 @@ private fun SheetHeader(header: (@Composable () -> Unit)?, closeLabel: String?, 
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = spacing.xl, end = if (closeLabel != null) spacing.xl - CloseInset else spacing.xl, top = spacing.sm),
+            .padding(start = spacing.xl, end = if (closeLabel != null) spacing.xl - CloseInset else spacing.xl, top = spacing.sm, bottom = spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(spacing.sm),
     ) {
