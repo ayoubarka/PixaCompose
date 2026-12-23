@@ -38,6 +38,7 @@ import com.pixamob.pixacompose.theme.PixaTheme
  * @param color fill of the track.
  * @param selectedColor fill of the thumb.
  * @param minHeight height of a segment; also its touch target.
+ * @param segmentPadding room at each side of what a segment shows; less of it leaves more for long words.
  * @param segment what an option shows, a text or an icon.
  */
 @Composable
@@ -52,6 +53,7 @@ public fun <T> PixaSegmentedControl(
     selectedColor: Color = PixaTheme.colors.card,
     selectedContentColor: Color = PixaTheme.colors.cardForeground,
     minHeight: Dp = 48.dp,
+    segmentPadding: Dp = PixaTheme.spacing.lg,
     segment: @Composable RowScope.(option: T) -> Unit,
 ) {
     if (options.isEmpty()) return
@@ -88,7 +90,7 @@ public fun <T> PixaSegmentedControl(
                             contentAlignment = Alignment.Center,
                         ) {
                             ProvideContentStyle(ink, PixaTheme.typography.label) {
-                                Row(Modifier.padding(horizontal = PixaTheme.spacing.lg), verticalAlignment = Alignment.CenterVertically) { segment(option) }
+                                Row(Modifier.padding(horizontal = segmentPadding), verticalAlignment = Alignment.CenterVertically) { segment(option) }
                             }
                         }
                     }
