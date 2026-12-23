@@ -34,6 +34,7 @@ class SectionSnapshotTest {
         Triple("pickers", 1400, { PickersSection() }),
         Triple("article", 1700, { ArticleSection() }),
         Triple("ruler", 1500, { RulerSection() }),
+        Triple("hero", 2900, { HeroSection() }),
     )
 
     @Test

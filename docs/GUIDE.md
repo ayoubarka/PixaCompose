@@ -44,6 +44,21 @@ val appStyle = base.copy(
 PixaTheme(style = appStyle) { App() }   // darkTheme defaults to the system setting
 ```
 
+Single kinds of component can leave the shape scale through `roles`; what is not set follows it:
+
+```kotlin
+shapes = base.shapes.copy(
+    lg = RoundedCornerShape(16.dp),
+    roles = PixaShapeRoles(
+        button = CircleShape,                // PixaButton
+        panel = RoundedCornerShape(24.dp),   // sheets, dialogs, PixaHeroPanel
+        picture = RoundedCornerShape(20.dp), // PixaPictureTile
+        tile = RoundedCornerShape(14.dp),    // day, action and avatar tiles
+        icon = RoundedCornerShape(25),       // PixaIconTile, a share of its size
+    ),
+),
+```
+
 Read tokens through `PixaTheme`: `colors`, `typography`, `shapes`, `spacing`, `decoration`,
 `motion`.
 
@@ -132,6 +147,9 @@ Trailing lambdas are content slots.
 | `PixaStepper(steps, current, size)` | Numbered steps of a flow. Sizes: Md (28 dp circles), Lg (38 dp). |
 | `PixaTable(columns, rows, header = { column -> }, isSection, firstColumnShare, firstColumnMax, minColumnWidth) { row, column -> }` | A table whose first column stays while the others scroll sideways together; nothing scrolls when they fit. `isSection` rows are a full-width band naming the rows under them. Put it in a `PixaCard(contentPadding = PaddingValues(0.dp))`. All rows are composed at once: for comparisons, not long data. |
 | `PixaTimeline(steps, current, indicator) { index -> }` | Vertical stepper: a dot and line per step with content beside it. Steps before `current` are done, `current` is outlined, later ones muted; pass `current = steps` when all are done. `indicator` replaces the check/number in a dot. |
+| `PixaHeroPanel(height, color, header, card, cardOverlap) { word, picture }` | The large coloured panel a page opens with. `content` is drawn back to front and cut at the rounded edge, `header` lies over it, `card` hangs over the lower edge and takes the height it needs. |
+| `PixaDisplayText(text, maxSize, minSize, alignment, tracking, contentDescription)` | One very large word or number on one line that shrinks to the width. It ignores the reader's font size, so say the same nearby in normal text, or give a `contentDescription`. |
+| `PixaAnimatedIcon(playKey, size, color, durationMillis, delayMillis) { progress, color -> }` | An icon the app draws, played once when it appears or `playKey` changes, still with reduced motion. |
 | `PixaTimelineRow(first, last, node, color) { }` | One row of a timeline for a list, lazy or not: a node (usually a small `PixaIconTile`) on a line that joins the rows above and below, content beside it. Set `first` and `last` per group to break the line between months. No spacing between rows; `Modifier.heightIn(min = 64.dp)` for an even height. `PixaTimeline` is the stepper with done and current steps. |
 | `PixaExpandableText(text, moreLabel, lessLabel, collapsedLines, style, color)` | A text cut to `collapsedLines` (2) with a More button only when it does not fit; tapping opens it in full and Less folds it back. For notes in a list. |
 | `PixaAccordionItem(expanded, onExpandedChange, title) { }` | Collapsible section. |
@@ -147,6 +165,8 @@ Trailing lambdas are content slots.
 | `PixaCheckbox(checked, onCheckedChange, contentDescription)` / `PixaSwitch(checked, onCheckedChange)` / `PixaRadioButton(selected, onClick)` | Toggles. They have no label; put a `PixaText` next to them. |
 | `PixaSlider(value, onValueChange, valueRange, valueLabel)` | `valueLabel` shows a bubble above the thumb while touched. |
 | `PixaRulerPicker(value, onValueChange, valueRange, step, ticksPerLabel, label, valueText)` | A number picked by dragging a ruler under a fixed needle, with fling: a weight, a height, a dose. It calls back only when the step changes, so the first call means the user chose. Show the value above it yourself. |
+| `PixaPictureTile(selected, onClick, color, height, rise, picture = { }) { label }` | One choice as a picture on its own coloured tile, for a short visual question. A cut-out may stand above the tile by `rise`. Outline, tick and a small step closer when selected. |
+| `PixaSegmentedControl(options, selected, onSelect) { option -> }` | Two to four values in one capsule with a sliding thumb: a unit, a filter. Wraps its content; `Modifier.fillMaxWidth()` stretches it. `PixaTabs` switches pages. |
 | `PixaRatingPicker(value, onValueChange, max, color, selectedColor) { value -> }` | Row of square buttons for 1..`max`. Numbers by default; pass `{ PixaRatingFace(it) }` for faces. `selectedColor = { value -> }` gives each value its own selected colour (a mood scale). |
 | `PixaSelect(expanded, onExpandedChange, value = { }) { PixaMenuItem... }` | Field that opens a menu. |
 | `PixaOptionTile(selected, onClick, stacked, role, picture = { }) { label }` | One choice as a card: a small picture beside the label (above it when `stacked`), an outline and a tick when selected. `PixaActionTile` starts something; this holds a value. |
@@ -158,6 +178,8 @@ Trailing lambdas are content slots.
 
 | Component | Use |
 |---|---|
+| `PixaAvatarTabs(items, selected, onSelect, key, onAdd, addLabel, badges, label) { item, current -> avatar }` | One tab per profile or workspace: an avatar over its name on a tile. "Add" stays fixed at the start while the tabs scroll beside it; the current one is brought into view. All colours are parameters, so it sits on a coloured panel too. |
+| `PixaStepProgress(steps, current, color, thickness, contentDescription)` | A short flow's progress as equal thin bars in one colour. `PixaStepper` is the numbered form. |
 | `PixaTopBar(navigation, actions, size, showDivider) { title }` | Screen header. Sizes: Md (56dp), Lg (72dp). `showDivider = false` drops the line under it. |
 | `PixaAvatarSwitcher(items, selected, onSelect, expanded, onExpandedChange, showLabel, onAdd, addLabel, label = { }) { item, current -> avatar }` | Pill with the current avatar, its label and a chevron; opens a menu with a check on the current item and an optional "add" row. Wraps its content unless the modifier gives a width (`fillMaxWidth()`, `width(240.dp)`); `showLabel = false` keeps only avatar and chevron. |
 | `PixaBottomBar(ripple) { PixaBottomBarItem(selected, onClick, label) { icon } }` | Bottom tabs. Items ripple from the touch unless `ripple = false`. |

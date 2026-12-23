@@ -56,7 +56,7 @@ public fun PixaActionTile(
         role = Role.Button,
         color = if (selected) tintFill(color) else colors.card,
         contentColor = colors.cardForeground,
-        shape = PixaTheme.shapes.lg,
+        shape = PixaTheme.shapes.tile,
         border = if (selected) selectedBorder(color) else containerBorder(),
         shadow = PixaTheme.decoration.controlShadow,
         contentAlignment = Alignment.Center,

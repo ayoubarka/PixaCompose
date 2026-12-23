@@ -77,6 +77,11 @@ The test for every change: a new style must never require editing a component.
 - [x] **5j. Ruler** (2026-12-23, for Petrilo's onboarding)
   - `PixaRulerPicker`: a ruler dragged under a fixed needle, for a weight or a height. Snaps to whole steps, flings, mirrors in right-to-left, is a slider to a screen reader and takes the arrow keys. Draws only the ticks in view. Showcase: `RulerSection`.
   - Not checked on a device: the fling's feel, TalkBack and VoiceOver.
+- [x] **5k. Pages with a hero panel** (2026-12-23, for Petrilo's main screens)
+  - New: `PixaHeroPanel`, `PixaDisplayText`, `PixaAvatarTabs`, `PixaPictureTile`, `PixaSegmentedControl`, `PixaStepProgress`, `PixaAnimatedIcon`.
+  - `PixaShapes.roles` (`PixaShapeRoles`): button, panel, picture, tile and icon shapes apart from the scale; unset ones follow it, so existing styles look the same.
+  - Options: `shape`, `border` and the `Xl` size on `PixaButton`; `selectedContentColor` on `PixaDayStrip`.
+  - Showcase: `HeroSection`; taps, mirroring and reduced motion in `ChoiceTest`.
 - [ ] **6. Polish** - pixel-diff snapshot tests, docs site, 2.0.0 release.
 
 Waiting for an app to ask: translucent fills on `PixaSurface` (gradients came with 5h).

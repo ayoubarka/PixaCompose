@@ -53,6 +53,7 @@ import kotlinx.datetime.plus
  *
  * @param onSelect called with the tapped day. An app that clears the choice on a second tap
  * passes null to [selected] itself.
+ * @param selectedContentColor text on [selectedColor]; set it with a solid [selectedColor].
  * @param description what a screen reader says for a day; the full date by default.
  */
 @Composable
@@ -66,6 +67,7 @@ public fun PixaDayStrip(
     color: Color = Color.Unspecified,
     tileColor: Color = PixaTheme.colors.card,
     selectedColor: Color = Color.Unspecified,
+    selectedContentColor: Color = Color.Unspecified,
     labels: PixaDateLabels = PixaDateLabels.English,
     dots: (LocalDate) -> List<Color> = { emptyList() },
     description: ((LocalDate) -> String)? = null,
@@ -108,6 +110,7 @@ public fun PixaDayStrip(
                 accent = accent,
                 tileColor = tileColor,
                 selectedColor = selectedColor,
+                selectedContentColor = selectedContentColor,
                 labels = labels,
                 dots = if (anyDots) dots(day).take(MaxDots) else null,
                 spoken = description?.invoke(day) ?: "${day.day} ${labels.months[day.month.number - 1]} ${day.year}",
@@ -125,6 +128,7 @@ private fun DayTile(
     accent: Color,
     tileColor: Color,
     selectedColor: Color,
+    selectedContentColor: Color,
     labels: PixaDateLabels,
     dots: List<Color>?,
     spoken: String,
@@ -132,7 +136,7 @@ private fun DayTile(
 ) {
     val colors = PixaTheme.colors
     val fill = if (isSelected) selectedColor.takeOrElse { tintFill(accent) } else tileColor
-    val ink = if (isSelected) tintContent(accent) else colors.cardForeground
+    val ink = if (isSelected) selectedContentColor.takeOrElse { tintContent(accent) } else colors.cardForeground
     PixaSurface(
         selected = isSelected,
         onClick = onClick,
@@ -140,7 +144,7 @@ private fun DayTile(
         role = Role.Tab,
         color = fill,
         contentColor = ink,
-        shape = PixaTheme.shapes.lg,
+        shape = PixaTheme.shapes.tile,
         border = if (isSelected || isToday) selectedBorder(accent) else containerBorder(),
     ) {
         Column(

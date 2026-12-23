@@ -1,0 +1,96 @@
+package com.pixamob.pixacompose.showcase
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.ImageComposeScene
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.use
+import com.pixamob.pixacompose.components.PixaAnimatedIcon
+import com.pixamob.pixacompose.components.PixaAvatar
+import com.pixamob.pixacompose.components.PixaAvatarTabs
+import com.pixamob.pixacompose.components.PixaSegmentedControl
+import com.pixamob.pixacompose.primitives.PixaText
+import com.pixamob.pixacompose.styles.PixaStyles
+import com.pixamob.pixacompose.theme.PixaTheme
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+/** Taps on the components that pick one of several, checked by what they call back. */
+class ChoiceTest {
+    private fun tap(x: Float, y: Float = 40f, rtl: Boolean = false, reduced: Boolean = true, content: @Composable () -> Unit) {
+        ImageComposeScene(width = 800, height = 300, density = Density(2f)) {
+            PixaTheme(style = PixaStyles.Minimal, reducedMotion = reduced) {
+                CompositionLocalProvider(LocalLayoutDirection provides if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr) {
+                    Column(Modifier.fillMaxWidth()) { content() }
+                }
+            }
+        }.use { scene ->
+            var time = 0L
+            fun frames(count: Int) = repeat(count) { time += 16_000_000; scene.render(nanoTime = time) }
+            frames(20)
+            scene.sendPointerEvent(PointerEventType.Press, Offset(x, y))
+            frames(2)
+            scene.sendPointerEvent(PointerEventType.Release, Offset(x, y))
+            frames(10)
+        }
+    }
+
+    private fun segmentAt(x: Float, rtl: Boolean = false, enabled: Boolean = true): String? {
+        var got: String? = null
+        tap(x, rtl = rtl) { PixaSegmentedControl(listOf("A", "B"), "A", { got = it }, Modifier.fillMaxWidth(), enabled) { PixaText(it) } }
+        return got
+    }
+
+    @Test
+    fun segmentsShareTheWidthAndMirror() {
+        assertEquals("A", segmentAt(100f))
+        assertEquals("B", segmentAt(700f))
+        assertEquals("A", segmentAt(700f, rtl = true))
+        assertEquals(null, segmentAt(700f, enabled = false))
+    }
+
+    private fun tabAt(x: Float, selected: Int = 0, rtl: Boolean = false): String? {
+        var got: String? = null
+        val items = List(20) { "T$it" }
+        tap(x, rtl = rtl) {
+            PixaAvatarTabs(items, items[selected], { got = it }, onAdd = { got = "add" }, label = { PixaText(it) }) { item, _ -> PixaAvatar { PixaText(item) } }
+        }
+        return got
+    }
+
+    @Test
+    fun addStaysAtTheStart() {
+        assertEquals("add", tabAt(60f))
+        assertEquals("T0", tabAt(200f))
+        assertEquals("add", tabAt(740f, rtl = true))
+        // Also when the tabs have scrolled far.
+        assertEquals("add", tabAt(60f, selected = 19))
+    }
+
+    @Test
+    fun theSelectedTabIsScrolledIntoView() {
+        assertEquals("T19", tabAt(740f, selected = 19))
+    }
+
+    @Test
+    fun animatedIconPlaysOnceAndIsStillWithReducedMotion() {
+        fun played(reduced: Boolean): List<Float> {
+            val seen = mutableListOf<Float>()
+            tap(790f, 290f, reduced = reduced) { PixaAnimatedIcon(durationMillis = 200) { progress, _ -> seen += progress } }
+            return seen
+        }
+        val moving = played(reduced = false)
+        assertEquals(0f, moving.first())
+        assertEquals(1f, moving.last())
+        assertEquals(moving.sorted(), moving)
+        assertTrue(played(reduced = true).all { it == 1f })
+    }
+}

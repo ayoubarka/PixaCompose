@@ -171,6 +171,8 @@ fun ShowcaseApp(
 
             RulerSection()
 
+            HeroSection()
+
             FormsSection()
 
             ArticleSection()

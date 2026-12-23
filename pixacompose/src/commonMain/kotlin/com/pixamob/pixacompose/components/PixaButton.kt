@@ -10,6 +10,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import com.pixamob.pixacompose.primitives.PixaBorder
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.semantics.Role
@@ -27,6 +29,9 @@ public enum class PixaButtonSize(internal val minHeight: Dp, internal val paddin
     Sm(32.dp, PaddingValues(horizontal = 12.dp, vertical = 6.dp)),
     Md(40.dp, PaddingValues(horizontal = 16.dp, vertical = 8.dp)),
     Lg(48.dp, PaddingValues(horizontal = 24.dp, vertical = 10.dp)),
+
+    /** The one main action of a page, in body-sized text. */
+    Xl(56.dp, PaddingValues(horizontal = 24.dp, vertical = 12.dp)),
 }
 
 /**
@@ -43,6 +48,8 @@ public enum class PixaButtonSize(internal val minHeight: Dp, internal val paddin
  * "Continue with Google". The variant still sets the outline and shadow, so pair a light
  * [color] with [PixaButtonVariant.Outline].
  * @param contentColor text and icon color to go with [color].
+ * @param shape the style's button shape unless one button should differ.
+ * @param border an outline in place of the [variant]'s, such as a provider's own; null for none.
  * @param loading runs a light around the button's edge and ignores taps, for an action that
  * is in progress. The content stays, so the button keeps its size.
  */
@@ -56,6 +63,8 @@ public fun PixaButton(
     loading: Boolean = false,
     color: Color = Color.Unspecified,
     contentColor: Color = Color.Unspecified,
+    shape: Shape = PixaTheme.shapes.button,
+    border: PixaBorder? = buttonBorder(variant),
     content: @Composable RowScope.() -> Unit,
 ) {
     val colors = PixaTheme.colors
@@ -70,11 +79,6 @@ public fun PixaButton(
     }
     val container = color.takeOrElse { variantContainer }
     val onContainer = contentColor.takeOrElse { variantContent }
-    val border = when (variant) {
-        PixaButtonVariant.Ghost -> null
-        PixaButtonVariant.Outline -> outlinedBorder()
-        else -> filledBorder()
-    }
 
     PixaSurface(
         onClick = { if (!loading) onClick() },
@@ -83,13 +87,15 @@ public fun PixaButton(
         role = Role.Button,
         color = container,
         contentColor = onContainer,
-        shape = PixaTheme.shapes.md,
+        shape = shape,
         border = border,
         shadow = if (variant == PixaButtonVariant.Ghost) PixaShadow.None else decoration.controlShadow,
         contentAlignment = Alignment.Center,
         loadingColor = if (loading) loadingLight(border?.color ?: container, onContainer) else Color.Unspecified,
     ) {
-        ProvideContentStyle(onContainer, PixaTheme.typography.label) {
+        val label = PixaTheme.typography.label
+        val style = if (size == PixaButtonSize.Xl) PixaTheme.typography.body.copy(fontWeight = label.fontWeight) else label
+        ProvideContentStyle(onContainer, style) {
             Row(
                 modifier = Modifier.padding(size.padding),
                 horizontalArrangement = Arrangement.spacedBy(PixaTheme.spacing.sm, Alignment.CenterHorizontally),
@@ -98,6 +104,14 @@ public fun PixaButton(
             )
         }
     }
+}
+
+/** The outline a button of this [variant] has in the current style. */
+@Composable
+private fun buttonBorder(variant: PixaButtonVariant): PixaBorder? = when (variant) {
+    PixaButtonVariant.Ghost -> null
+    PixaButtonVariant.Outline -> outlinedBorder()
+    else -> filledBorder()
 }
 
 /**

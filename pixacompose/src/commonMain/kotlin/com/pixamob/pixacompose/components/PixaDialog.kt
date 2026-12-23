@@ -42,6 +42,7 @@ public fun PixaDialog(
     ) {
         PixaSurface(
             modifier = modifier.padding(PixaTheme.spacing.xl).widthIn(max = 420.dp).fillMaxWidth(),
+            shape = PixaTheme.shapes.panel,
             border = outlinedBorder(),
             shadow = PixaTheme.decoration.containerShadow,
         ) {

@@ -15,12 +15,14 @@ The stand-ins are in the Petrilo repo, branch `claude/project-thread-m5z66j`, un
 | Gap | Status | Suggested shape | Stand-in |
 |---|---|---|---|
 | Pick a number by dragging a ruler under a fixed needle | **Built**: `PixaRulerPicker` (ROADMAP 5j) | | None |
-| Step progress for a short flow: equal thin segments, done ones full, the rest faint | Requested | `segments` on `PixaProgress` draws a day course with a caption; this is thinner, takes any content colour and says "Step 2 of 4". Perhaps `PixaStepProgress(steps, current, color, contentDescription)` | `StepSegments` in `ui/onboarding/SetupHeader.kt` |
-| Picture option tile: a cut-out picture that rises above its own coloured tile, a label pill, a check when selected | Requested | `PixaOptionTile` with a `picture` slot allowed to overflow, `color`, and the selected border and check it already has | `PetTile` in `ui/onboarding/KindStep.kt` |
-| Display text on one line that shrinks to the width | Requested | `PixaFitText(maxLines = 1, minSize, maxSize)`; today it only keeps words whole and wraps | `BigWord` in `ui/components/PetStage.kt` |
-| An icon whose parts move once when it appears or changes | Requested | A play-once `PixaAnimatedIcon(playKey) { progress -> }`, still under reduced motion; or a Lottie player as its own module, if the owner wants the library | `MotionIcon` in `ui/components/MotionIcons.kt` |
-| A button in another shape than `shapes.md` | Requested | `shape: Shape = PixaTheme.shapes.md` on `PixaButton`, with `border` for provider buttons | `PillButton` in `ui/components/PillButton.kt` |
-| A small two-way switch in a pill (kg or lb), as a radio group | Requested | `PixaTabs` is for pages. Perhaps `PixaSegmentedControl(options, selected, onSelect)` | `UnitSwitch` in `ui/onboarding/WeightStep.kt` |
+| Step progress for a short flow | **Built**: `PixaStepProgress` (5k) | | None |
+| Picture option tile with a cut-out rising above it | **Built**: `PixaPictureTile` (5k) | | None |
+| Display text on one line that shrinks to the width | **Built**: `PixaDisplayText` (5k) | | None |
+| An icon whose parts move once | **Built**: `PixaAnimatedIcon` keeps the time, the app draws (5k). A Lottie player would be its own module and a new library: the owner's call | | None |
+| A button in another shape than `shapes.md` | **Built**: `PixaShapes.roles.button` for all, `PixaButton(shape, border)` for one (5k) | | None |
+| A small two-way switch in a pill | **Built**: `PixaSegmentedControl` (5k) | | None |
+| Hero panel with a hanging card | **Built**: `PixaHeroPanel` (5k) | | None |
+| Avatar tabs on tiles, with a fixed "add" | **Built**: `PixaAvatarTabs` (5k) | | None |
 
 ## From Petrilo and RepVolta, review of both apps (2026-12-23)
 

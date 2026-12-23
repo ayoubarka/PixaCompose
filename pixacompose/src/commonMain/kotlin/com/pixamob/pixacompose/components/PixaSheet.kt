@@ -123,6 +123,7 @@ public fun PixaSheet(
                         }
                     },
                 ),
+            shape = PixaTheme.shapes.panel,
             border = outlinedBorder(),
             shadow = PixaTheme.decoration.containerShadow,
         ) {

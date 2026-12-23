@@ -42,7 +42,7 @@ public fun PixaIconTile(
         modifier = modifier.size(size.edge),
         color = tintFill(color),
         contentColor = tintContent(color),
-        shape = PixaTheme.shapes.md,
+        shape = PixaTheme.shapes.icon,
         border = filledBorder(),
         contentAlignment = Alignment.Center,
     ) {

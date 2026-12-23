@@ -37,6 +37,33 @@ public data class PixaShapes(
     val lg: Shape,
     /** Pills and circles. */
     val full: Shape,
+    /** Shapes for single kinds of component, where an app wants them apart from the scale. */
+    val roles: PixaShapeRoles = PixaShapeRoles(),
+) {
+    /** Buttons. [md] unless set. */
+    val button: Shape get() = roles.button ?: md
+
+    /** Large surfaces: sheets, dialogs, hero panels. [lg] unless set. */
+    val panel: Shape get() = roles.panel ?: lg
+
+    /** Tiles that are mostly a picture. [lg] unless set. */
+    val picture: Shape get() = roles.picture ?: lg
+
+    /** Small tiles in a row or a grid: days, quick actions, avatar tabs. [lg] unless set. */
+    val tile: Shape get() = roles.tile ?: lg
+
+    /** The square behind an icon. [md] unless set; a percent shape follows the tile's size. */
+    val icon: Shape get() = roles.icon ?: md
+}
+
+/** Shapes that differ from the [PixaShapes] scale; null follows it. */
+@Immutable
+public data class PixaShapeRoles(
+    val button: Shape? = null,
+    val panel: Shape? = null,
+    val picture: Shape? = null,
+    val tile: Shape? = null,
+    val icon: Shape? = null,
 )
 
 @Immutable
