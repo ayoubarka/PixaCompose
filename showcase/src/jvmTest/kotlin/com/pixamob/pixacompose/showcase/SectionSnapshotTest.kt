@@ -33,6 +33,7 @@ class SectionSnapshotTest {
         Triple("history", 1400, { HistorySection() }),
         Triple("pickers", 1400, { PickersSection() }),
         Triple("article", 1700, { ArticleSection() }),
+        Triple("ruler", 1500, { RulerSection() }),
     )
 
     @Test

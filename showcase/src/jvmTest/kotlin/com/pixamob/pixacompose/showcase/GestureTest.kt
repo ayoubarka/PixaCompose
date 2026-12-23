@@ -3,13 +3,21 @@ package com.pixamob.pixacompose.showcase
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableDoubleStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.use
 import com.pixamob.pixacompose.components.PixaButton
+import com.pixamob.pixacompose.components.PixaRulerPicker
 import com.pixamob.pixacompose.components.PixaSwipeAction
 import com.pixamob.pixacompose.components.PixaSwipeActions
 import com.pixamob.pixacompose.components.PixaSwipeRow
@@ -23,6 +31,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /** Swipes on the components that react to them, checked by what they call back. */
 class GestureTest {
@@ -42,6 +51,43 @@ class GestureTest {
             scene.sendPointerEvent(PointerEventType.Release, Offset(to, y))
             repeat(120) { frame() }
         }
+    }
+
+    /** Drags a ruler at 12.3 and returns every value it called back with. */
+    private fun rulerValues(from: Float, to: Float, start: Double = 12.3, enabled: Boolean = true, rtl: Boolean = false): List<Double> {
+        val seen = mutableListOf<Double>()
+        swipe(from, to) {
+            var value by remember { mutableDoubleStateOf(start) }
+            CompositionLocalProvider(LocalLayoutDirection provides if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr) {
+                PixaRulerPicker(value, { value = it; seen += it }, valueRange = 0.1..90.0, enabled = enabled)
+            }
+        }
+        return seen
+    }
+
+    @Test
+    fun rulerGoesUpWhenDraggedTowardTheStart() {
+        val seen = rulerValues(from = 600f, to = 360f)
+        assertTrue(seen.last() > 12.3, "$seen")
+        // Every step passed is reported once, each a clean tenth.
+        assertEquals(seen.distinct(), seen)
+        seen.forEach { assertEquals(kotlin.math.round(it * 10) / 10, it) }
+    }
+
+    @Test
+    fun rulerMirrorsRightToLeft() {
+        assertTrue(rulerValues(from = 600f, to = 360f, rtl = true).last() < 12.3)
+    }
+
+    @Test
+    fun rulerStopsAtTheEndOfItsRange() {
+        assertEquals(0.1, rulerValues(from = 100f, to = 800f, start = 0.6).last())
+    }
+
+    @Test
+    fun rulerIsStillUntilTouchedAndWhenDisabled() {
+        assertEquals(emptyList(), rulerValues(from = 600f, to = 600f))
+        assertEquals(emptyList(), rulerValues(from = 600f, to = 360f, enabled = false))
     }
 
     @Test

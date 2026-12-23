@@ -146,6 +146,7 @@ Trailing lambdas are content slots.
 | `PixaCodeInput(value, onValueChange, length)` | Verification code boxes, digits only. |
 | `PixaCheckbox(checked, onCheckedChange, contentDescription)` / `PixaSwitch(checked, onCheckedChange)` / `PixaRadioButton(selected, onClick)` | Toggles. They have no label; put a `PixaText` next to them. |
 | `PixaSlider(value, onValueChange, valueRange, valueLabel)` | `valueLabel` shows a bubble above the thumb while touched. |
+| `PixaRulerPicker(value, onValueChange, valueRange, step, ticksPerLabel, label, valueText)` | A number picked by dragging a ruler under a fixed needle, with fling: a weight, a height, a dose. It calls back only when the step changes, so the first call means the user chose. Show the value above it yourself. |
 | `PixaRatingPicker(value, onValueChange, max, color, selectedColor) { value -> }` | Row of square buttons for 1..`max`. Numbers by default; pass `{ PixaRatingFace(it) }` for faces. `selectedColor = { value -> }` gives each value its own selected colour (a mood scale). |
 | `PixaSelect(expanded, onExpandedChange, value = { }) { PixaMenuItem... }` | Field that opens a menu. |
 | `PixaOptionTile(selected, onClick, stacked, role, picture = { }) { label }` | One choice as a card: a small picture beside the label (above it when `stacked`), an outline and a tick when selected. `PixaActionTile` starts something; this holds a value. |

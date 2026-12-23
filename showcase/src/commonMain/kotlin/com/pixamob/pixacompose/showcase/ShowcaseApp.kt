@@ -169,6 +169,8 @@ fun ShowcaseApp(
 
             PickersSection()
 
+            RulerSection()
+
             FormsSection()
 
             ArticleSection()
