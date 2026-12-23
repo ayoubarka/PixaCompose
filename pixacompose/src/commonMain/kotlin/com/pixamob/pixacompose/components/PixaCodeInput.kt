@@ -62,7 +62,7 @@ public fun PixaCodeInput(
                         modifier = Modifier.size(width = 44.dp, height = 48.dp),
                         color = colors.background,
                         contentColor = colors.foreground,
-                        shape = PixaTheme.shapes.md,
+                        shape = PixaTheme.shapes.field,
                         border = outlinedBorder(if (isError) colors.destructive else colors.input),
                         shadow = if (enabled) PixaTheme.decoration.controlShadow else PixaShadow.None,
                         // The ring marks the box the next digit goes into.

@@ -55,6 +55,9 @@ shapes = base.shapes.copy(
         picture = RoundedCornerShape(20.dp), // PixaPictureTile
         tile = RoundedCornerShape(14.dp),    // day, action and avatar tiles
         icon = RoundedCornerShape(25),       // PixaIconTile, a share of its size
+        field = RoundedCornerShape(12.dp),   // text, search, code, select, date and time fields
+        segmented = RoundedCornerShape(12.dp), // the track of PixaSegmentedControl and PixaTabs
+        segment = RoundedCornerShape(9.dp),  // the picked part inside that track
     ),
 ),
 ```

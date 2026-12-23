@@ -61,7 +61,7 @@ internal fun SelectField(
         role = Role.DropdownList,
         color = colors.background,
         contentColor = colors.foreground,
-        shape = PixaTheme.shapes.md,
+        shape = PixaTheme.shapes.field,
         border = outlinedBorder(colors.input),
         shadow = PixaTheme.decoration.controlShadow,
         contentAlignment = Alignment.CenterStart,

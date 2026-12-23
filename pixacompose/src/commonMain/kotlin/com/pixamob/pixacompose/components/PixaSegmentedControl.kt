@@ -27,7 +27,7 @@ import com.pixamob.pixacompose.primitives.ProvideContentStyle
 import com.pixamob.pixacompose.theme.PixaTheme
 
 /**
- * Two to four values in one capsule, one picked: a unit, a filter, an order. The segments are
+ * Two to four values in one track, one picked: a unit, a filter, an order. The segments are
  * equally wide and a thumb slides to the picked one. It is as wide as its longest label needs;
  * `Modifier.fillMaxWidth()` stretches it. It holds a value; [PixaTabs] switches pages.
  *
@@ -35,7 +35,7 @@ import com.pixamob.pixacompose.theme.PixaTheme
  * PixaSegmentedControl(listOf("kg", "lb"), unit, { unit = it }) { PixaText(it) }
  * ```
  *
- * @param color fill of the capsule.
+ * @param color fill of the track.
  * @param selectedColor fill of the thumb.
  * @param minHeight height of a segment; also its touch target.
  * @param segment what an option shows, a text or an icon.
@@ -55,13 +55,13 @@ public fun <T> PixaSegmentedControl(
     segment: @Composable RowScope.(option: T) -> Unit,
 ) {
     if (options.isEmpty()) return
-    val shape = PixaTheme.shapes.full
+    val shape = PixaTheme.shapes.segment
     val index = options.indexOf(selected)
     val place by animateFloatAsState(index.coerceAtLeast(0).toFloat(), PixaTheme.motion.state.spec())
     val towardEnd = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1 else 1
     // Intrinsic width: wraps the longest label by default, yet any width from the caller wins.
     Box(modifier.width(IntrinsicSize.Max)) {
-        PixaSurface(Modifier.fillMaxWidth(), color = color, contentColor = contentColor, shape = shape, border = filledBorder()) {
+        PixaSurface(Modifier.fillMaxWidth(), color = color, contentColor = contentColor, shape = PixaTheme.shapes.segmented, border = filledBorder()) {
             Box(Modifier.fillMaxWidth().padding(PixaTheme.spacing.xs)) {
                 if (index >= 0) {
                     Box(Modifier.matchParentSize()) {

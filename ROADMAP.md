@@ -79,7 +79,7 @@ The test for every change: a new style must never require editing a component.
   - Not checked on a device: the fling's feel, TalkBack and VoiceOver.
 - [x] **5k. Pages with a hero panel** (2026-12-23, for Petrilo's main screens)
   - New: `PixaHeroPanel`, `PixaDisplayText`, `PixaAvatarTabs`, `PixaPictureTile`, `PixaSegmentedControl`, `PixaStepProgress`, `PixaAnimatedIcon`.
-  - `PixaShapes.roles` (`PixaShapeRoles`): button, panel, picture, tile and icon shapes apart from the scale; unset ones follow it, so existing styles look the same.
+  - `PixaShapes.roles` (`PixaShapeRoles`): button, panel, picture, tile, icon, field, segmented and segment shapes apart from the scale; unset ones follow it, so existing styles look the same.
   - Options: `shape`, `border` and the `Xl` size on `PixaButton`; `selectedContentColor` on `PixaDayStrip`.
   - Showcase: `HeroSection`; taps, mirroring and reduced motion in `ChoiceTest`.
 - [ ] **6. Polish** - pixel-diff snapshot tests, docs site, 2.0.0 release.

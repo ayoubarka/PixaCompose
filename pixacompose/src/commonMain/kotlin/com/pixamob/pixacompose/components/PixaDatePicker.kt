@@ -50,6 +50,7 @@ public fun PixaDatePicker(
             ),
             variant = PixaButtonVariant.Outline,
             enabled = enabled,
+            shape = PixaTheme.shapes.field,
         ) {
             PixaText(
                 text = value?.let(format) ?: placeholder,

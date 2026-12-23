@@ -120,7 +120,7 @@ private fun TextFieldImpl(
                     .defaultMinSize(minHeight = 40.dp),
                 color = colors.background,
                 contentColor = colors.mutedForeground,
-                shape = PixaTheme.shapes.md,
+                shape = PixaTheme.shapes.field,
                 border = outlinedBorder(if (isError) colors.destructive else colors.input),
                 shadow = if (enabled) PixaTheme.decoration.controlShadow else PixaShadow.None,
                 focused = focused,

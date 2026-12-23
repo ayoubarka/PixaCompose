@@ -28,7 +28,7 @@ public fun PixaTabs(
         modifier = modifier,
         color = PixaTheme.colors.muted,
         contentColor = PixaTheme.colors.mutedForeground,
-        shape = PixaTheme.shapes.md,
+        shape = PixaTheme.shapes.segmented,
         border = filledBorder(),
     ) {
         Row(
@@ -58,7 +58,7 @@ public fun PixaTab(
         role = Role.Tab,
         color = if (selected) colors.background else Color.Transparent,
         contentColor = contentColor,
-        shape = PixaTheme.shapes.sm,
+        shape = PixaTheme.shapes.segment,
         border = if (selected) filledBorder() else null,
         contentAlignment = Alignment.Center,
     ) {

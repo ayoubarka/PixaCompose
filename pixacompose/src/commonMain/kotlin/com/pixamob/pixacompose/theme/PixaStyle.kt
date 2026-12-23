@@ -31,7 +31,7 @@ public data class PixaStyle(
 public data class PixaShapes(
     /** Small controls: checkbox, badge. */
     val sm: Shape,
-    /** Default controls: button, input. */
+    /** Default controls: button, input, menu. */
     val md: Shape,
     /** Containers: card, dialog, sheet. */
     val lg: Shape,
@@ -54,6 +54,15 @@ public data class PixaShapes(
 
     /** The square behind an icon. [md] unless set; a percent shape follows the tile's size. */
     val icon: Shape get() = roles.icon ?: md
+
+    /** What a person fills in: text, search, code, select, date and time fields. [md] unless set. */
+    val field: Shape get() = roles.field ?: md
+
+    /** The track of a segmented control and of tabs. [md] unless set. */
+    val segmented: Shape get() = roles.segmented ?: md
+
+    /** One segment or tab inside its track, a little less round than [segmented]. [sm] unless set. */
+    val segment: Shape get() = roles.segment ?: sm
 }
 
 /** Shapes that differ from the [PixaShapes] scale; null follows it. */
@@ -64,6 +73,9 @@ public data class PixaShapeRoles(
     val picture: Shape? = null,
     val tile: Shape? = null,
     val icon: Shape? = null,
+    val field: Shape? = null,
+    val segmented: Shape? = null,
+    val segment: Shape? = null,
 )
 
 @Immutable

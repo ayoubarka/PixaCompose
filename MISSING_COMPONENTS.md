@@ -20,6 +20,7 @@ The stand-ins are in the Petrilo repo, branch `claude/project-thread-m5z66j`, un
 | Display text on one line that shrinks to the width | **Built**: `PixaDisplayText` (5k) | | None |
 | An icon whose parts move once | **Built**: `PixaAnimatedIcon` keeps the time, the app draws (5k). A Lottie player would be its own module and a new library: the owner's call | | None |
 | A button in another shape than `shapes.md` | **Built**: `PixaShapes.roles.button` for all, `PixaButton(shape, border)` for one (5k) | | None |
+| One corner for every field, and one for segmented tracks | **Built**: `PixaShapes.roles.field`, `segmented` and `segment`; `PixaDatePicker` no longer takes the button's shape | | None |
 | A small two-way switch in a pill | **Built**: `PixaSegmentedControl` (5k) | | None |
 | Hero panel with a hanging card | **Built**: `PixaHeroPanel` (5k) | | None |
 | Avatar tabs on tiles, with a fixed "add" | **Built**: `PixaAvatarTabs` (5k) | | None |

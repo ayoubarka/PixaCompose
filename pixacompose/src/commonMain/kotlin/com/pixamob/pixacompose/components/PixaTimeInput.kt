@@ -114,7 +114,7 @@ public fun PixaTimeInput(
             .graphicsLayer { alpha = if (enabled) 1f else 0.5f },
         color = colors.background,
         contentColor = colors.foreground,
-        shape = PixaTheme.shapes.md,
+        shape = PixaTheme.shapes.field,
         border = PixaTheme.decoration.borderWidth.takeIf { it > 0.dp }
             ?.let { PixaBorder(it, if (isError) colors.destructive else colors.input) },
         shadow = if (enabled) PixaTheme.decoration.controlShadow else PixaShadow.None,
