@@ -7,6 +7,19 @@ so it can be tested against a real screen.
 
 Nothing here is decided: apply "Add nothing until a real app needs it" to each entry.
 
+## From Petrilo, new onboarding (2026-12-23)
+
+The stand-ins are in the Petrilo repo, branch `claude/project-thread-m5z66j`, under
+`shared/src/commonMain/kotlin/com/pixamob/petrilo/`.
+
+| Gap | Status | Suggested shape | Stand-in |
+|---|---|---|---|
+| Pick a number by dragging a ruler under a fixed needle | **Built**: `PixaRulerPicker` (ROADMAP 5j) | | None |
+| Step progress for a short flow: equal thin segments, done ones full, the rest faint | Requested | `segments` on `PixaProgress` draws a day course with a caption; this is thinner, takes any content colour and says "Step 2 of 4". Perhaps `PixaStepProgress(steps, current, color, contentDescription)` | `StepSegments` in `ui/onboarding/SetupHeader.kt` |
+| Picture option tile: a cut-out picture that rises above its own coloured tile, a label pill, a check when selected | Requested | `PixaOptionTile` with a `picture` slot allowed to overflow, `color`, and the selected border and check it already has | `PetTile` in `ui/onboarding/KindStep.kt` |
+| Display text on one line that shrinks to the width | Requested | `PixaFitText(maxLines = 1, minSize, maxSize)`; today it only keeps words whole and wraps | `BigWord` in `ui/components/PetStage.kt` |
+| An icon whose parts move once when it appears or changes | Requested | A play-once `PixaAnimatedIcon(playKey) { progress -> }`, still under reduced motion; or a Lottie player as its own module, if the owner wants the library | `MotionIcon` in `ui/onboarding/MotionIcons.kt` |
+
 ## From Petrilo and RepVolta, review of both apps (2026-12-23)
 
 **Status: all built** (ROADMAP 5i). The apps still use their stand-ins until they switch.

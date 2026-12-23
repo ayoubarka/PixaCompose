@@ -74,6 +74,9 @@ The test for every change: a new style must never require editing a component.
   - Showcase: `PickersSection`, `ArticleSection`; open sheets in `overlays/*-searchselect-*`.
   - Waiting for a second use: radar chart, score dots, contents bar, bars that hide on scroll, drag to reorder.
   - Not checked on a device: the system setting switching reduced motion, the search sheet above the keyboard, sideways scroll of the table inside a scrolling page.
+- [x] **5j. Ruler** (2026-12-23, for Petrilo's onboarding)
+  - `PixaRulerPicker`: a ruler dragged under a fixed needle, for a weight or a height. Snaps to whole steps, flings, mirrors in right-to-left, is a slider to a screen reader and takes the arrow keys. Draws only the ticks in view. Showcase: `RulerSection`.
+  - Not checked on a device: the fling's feel, TalkBack and VoiceOver.
 - [ ] **6. Polish** - pixel-diff snapshot tests, docs site, 2.0.0 release.
 
 Waiting for an app to ask: translucent fills on `PixaSurface` (gradients came with 5h).
