@@ -23,9 +23,6 @@ import com.pixamob.pixacompose.theme.PixaTheme
 
 public enum class PixaAvatarSize(internal val edge: Dp) { Sm(32.dp), Md(40.dp), Lg(56.dp), Xl(80.dp) }
 
-/** Space between a ring and the avatar inside it. */
-private val RingGap = 2.dp
-
 /** Width of the ring around an avatar that is not [selected]. */
 private val IdleRingWidth = 1.dp
 
@@ -38,6 +35,7 @@ private val IdleRingWidth = 1.dp
  * @param ringColor draws a ring around the avatar, with a small gap, inside the same overall
  * size. [Color.Unspecified] draws none.
  * @param ringWidth width of the ring while [selected].
+ * @param ringGap space between the ring and the avatar inside it.
  * @param selected with a ring, false thins it to a hairline in the border color, so a row of
  * avatars can show which one is current.
  * @param onClick makes the avatar a button, such as an owner avatar that opens settings.
@@ -51,6 +49,7 @@ public fun PixaAvatar(
     contentColor: Color = PixaTheme.colors.foreground,
     ringColor: Color = Color.Unspecified,
     ringWidth: Dp = 3.dp,
+    ringGap: Dp = 2.dp,
     selected: Boolean = true,
     onClick: (() -> Unit)? = null,
     contentDescription: String? = null,
@@ -86,7 +85,7 @@ public fun PixaAvatar(
                 contentAlignment = Alignment.Center,
             ) {
                 // The face keeps its size while the ring animates, so nothing inside jumps.
-                face(Modifier.fillMaxSize().padding(ringWidth + RingGap))
+                face(Modifier.fillMaxSize().padding(ringWidth + ringGap))
             }
         }
     }

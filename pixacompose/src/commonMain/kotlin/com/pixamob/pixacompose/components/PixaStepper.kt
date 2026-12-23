@@ -11,6 +11,7 @@ import androidx.compose.foundation.progressSemantics
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.dp
 import com.pixamob.pixacompose.primitives.PixaIcon
@@ -19,7 +20,7 @@ import com.pixamob.pixacompose.primitives.PixaSurface
 import com.pixamob.pixacompose.primitives.PixaText
 import com.pixamob.pixacompose.theme.PixaTheme
 
-private val DotSize = 28.dp
+public enum class PixaStepperSize(internal val dot: Dp, internal val check: Dp) { Md(28.dp, 16.dp), Lg(38.dp, 20.dp) }
 
 /**
  * Shows progress through a fixed number of steps: finished steps are checked, the current one
@@ -32,6 +33,7 @@ public fun PixaStepper(
     steps: Int,
     current: Int,
     modifier: Modifier = Modifier,
+    size: PixaStepperSize = PixaStepperSize.Md,
 ) {
     val colors = PixaTheme.colors
     val lineHeight = PixaTheme.decoration.borderWidth.coerceAtLeast(2.dp)
@@ -54,7 +56,7 @@ public fun PixaStepper(
                 )
             }
             PixaSurface(
-                modifier = Modifier.size(DotSize),
+                modifier = Modifier.size(size.dot),
                 color = when {
                     done -> colors.primary
                     active -> colors.background
@@ -70,11 +72,12 @@ public fun PixaStepper(
                 contentAlignment = Alignment.Center,
             ) {
                 if (done) {
-                    PixaIcon(PixaIcons.Check, contentDescription = null, size = 16.dp)
+                    PixaIcon(PixaIcons.Check, contentDescription = null, size = size.check)
                 } else {
+                    val label = PixaTheme.typography.label
                     PixaText(
                         "${index + 1}",
-                        style = PixaTheme.typography.caption.merge(fontWeight = PixaTheme.typography.label.fontWeight),
+                        style = if (size == PixaStepperSize.Lg) label else PixaTheme.typography.caption.merge(fontWeight = label.fontWeight),
                     )
                 }
             }

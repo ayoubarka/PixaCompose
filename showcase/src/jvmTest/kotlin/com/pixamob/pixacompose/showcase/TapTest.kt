@@ -1,5 +1,6 @@
 package com.pixamob.pixacompose.showcase
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -8,6 +9,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -16,6 +20,9 @@ import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -24,6 +31,7 @@ import com.pixamob.pixacompose.components.PixaBottomBar
 import com.pixamob.pixacompose.components.PixaBottomBarItem
 import com.pixamob.pixacompose.components.PixaCalendar
 import com.pixamob.pixacompose.components.PixaExpandableText
+import com.pixamob.pixacompose.components.PixaOptionRow
 import com.pixamob.pixacompose.components.PixaTimelineRow
 import com.pixamob.pixacompose.primitives.PixaText
 import com.pixamob.pixacompose.styles.PixaStyles
@@ -162,5 +170,57 @@ class TapTest {
             }
         }
         assertEquals(0, behind)
+    }
+
+    @Test
+    fun linkInsideTextIsTapped() {
+        var opened = 0
+        tap(listOf(Offset(20f, 16f), Offset(200f, 16f))) {
+            PixaText(
+                buildAnnotatedString {
+                    withLink(LinkAnnotation.Clickable("guide") { opened++ }) { append("Guide") }
+                    append(" and plain words after it")
+                },
+            )
+        }
+        assertEquals(1, opened)
+    }
+
+    @Test
+    fun optionRowPicksTheTappedOption() {
+        var picked = ""
+        tap(listOf(Offset(700f, 60f))) {
+            PixaOptionRow(listOf("kg", "lb"), "kg", { picked = it }) { PixaText(it) }
+        }
+        assertEquals("lb", picked)
+    }
+
+    /** Frames until a state animation of the theme arrives, after its target changes. */
+    private fun framesToArrive(reducedMotion: Boolean): Int {
+        var on by mutableStateOf(false)
+        var value = 0f
+        ImageComposeScene(width = 100, height = 100) {
+            PixaTheme(style = PixaStyles.Cartoon, reducedMotion = reducedMotion) {
+                val shown by animateFloatAsState(if (on) 1f else 0f, PixaTheme.motion.state.spec())
+                value = shown
+            }
+        }.use { scene ->
+            var time = 0L
+            fun frame() { time += 16_000_000; scene.render(nanoTime = time) }
+            repeat(3) { frame() }
+            on = true
+            for (count in 1..200) {
+                frame()
+                if (value == 1f) return count
+            }
+        }
+        return Int.MAX_VALUE
+    }
+
+    @Test
+    fun reducedMotionArrivesAtOnce() {
+        val reduced = framesToArrive(reducedMotion = true)
+        assertTrue(reduced <= 4, "took $reduced frames")
+        assertTrue(framesToArrive(reducedMotion = false) > reduced * 2)
     }
 }

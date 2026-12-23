@@ -38,37 +38,48 @@ public fun PixaSelect(
     value: @Composable RowScope.() -> Unit,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    Box(modifier) {
+        SelectField(onClick = { onExpandedChange(!expanded) }, enabled = enabled, value = value)
+        PixaMenu(visible = expanded, onDismissRequest = { onExpandedChange(false) }, content = content)
+    }
+}
+
+/** The closed field of every select: [value] and a chevron. */
+@Composable
+internal fun SelectField(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    value: @Composable RowScope.() -> Unit,
+) {
     val colors = PixaTheme.colors
     val spacing = PixaTheme.spacing
-    Box(modifier) {
-        PixaSurface(
-            onClick = { onExpandedChange(!expanded) },
-            modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 40.dp).fieldLabel(),
-            enabled = enabled,
-            role = Role.DropdownList,
-            color = colors.background,
-            contentColor = colors.foreground,
-            shape = PixaTheme.shapes.md,
-            border = outlinedBorder(colors.input),
-            shadow = PixaTheme.decoration.controlShadow,
-            contentAlignment = Alignment.CenterStart,
-        ) {
-            ProvideContentStyle(colors.foreground, PixaTheme.typography.bodySmall) {
+    PixaSurface(
+        onClick = onClick,
+        modifier = modifier.fillMaxWidth().defaultMinSize(minHeight = 40.dp).fieldLabel(),
+        enabled = enabled,
+        role = Role.DropdownList,
+        color = colors.background,
+        contentColor = colors.foreground,
+        shape = PixaTheme.shapes.md,
+        border = outlinedBorder(colors.input),
+        shadow = PixaTheme.decoration.controlShadow,
+        contentAlignment = Alignment.CenterStart,
+    ) {
+        ProvideContentStyle(colors.foreground, PixaTheme.typography.bodySmall) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = spacing.md, vertical = spacing.sm),
+                horizontalArrangement = Arrangement.spacedBy(spacing.sm),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = spacing.md, vertical = spacing.sm),
+                    modifier = Modifier.weight(1f),
                     horizontalArrangement = Arrangement.spacedBy(spacing.sm),
                     verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Row(
-                        modifier = Modifier.weight(1f),
-                        horizontalArrangement = Arrangement.spacedBy(spacing.sm),
-                        verticalAlignment = Alignment.CenterVertically,
-                        content = value,
-                    )
-                    PixaIcon(PixaIcons.ChevronDown, contentDescription = null, tint = colors.mutedForeground, size = 16.dp)
-                }
+                    content = value,
+                )
+                PixaIcon(PixaIcons.ChevronDown, contentDescription = null, tint = colors.mutedForeground, size = 16.dp)
             }
         }
-        PixaMenu(visible = expanded, onDismissRequest = { onExpandedChange(false) }, content = content)
     }
 }

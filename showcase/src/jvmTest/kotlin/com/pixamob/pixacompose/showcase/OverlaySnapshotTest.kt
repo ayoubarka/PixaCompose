@@ -77,7 +77,7 @@ class OverlaySnapshotTest {
     @Test
     fun rendersSelectOpen() {
         for (style in PixaStyles.all) {
-            ImageComposeScene(Width, 1900, Density(2f)) {
+            ImageComposeScene(Width, 2400, Density(2f)) {
                 PixaTheme(style, darkTheme = false) {
                     Column(
                         Modifier.fillMaxSize().background(PixaTheme.colors.background).padding(20.dp),
@@ -113,6 +113,22 @@ class OverlaySnapshotTest {
                     ) { DateSection(pickerInitiallyOpen = true) }
                 }
             }.use { save(it, "${style.name.lowercase()}-datepicker") }
+        }
+    }
+
+    @Test
+    fun rendersSearchSelectsOpen() {
+        for (style in PixaStyles.all) for (dark in listOf(false, true)) {
+            for (demo in PickerDemo.entries) {
+                ImageComposeScene(Width, 1500, Density(2f)) {
+                    PixaTheme(style, darkTheme = dark) {
+                        Column(
+                            Modifier.fillMaxSize().background(PixaTheme.colors.background).padding(20.dp),
+                            verticalArrangement = Arrangement.spacedBy(20.dp),
+                        ) { PickersSection(initiallyOpen = demo) }
+                    }
+                }.use { save(it, "${style.name.lowercase()}-searchselect-${demo.name.lowercase()}-${if (dark) "dark" else "light"}") }
+            }
         }
     }
 

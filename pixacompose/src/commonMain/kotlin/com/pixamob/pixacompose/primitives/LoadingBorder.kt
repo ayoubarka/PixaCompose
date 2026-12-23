@@ -5,6 +5,7 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.border
 import androidx.compose.foundation.progressSemantics
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -32,10 +33,14 @@ private const val TailSteps = 24
 
 /**
  * A light that runs around the edge of [shape], for a control that is busy. It is drawn just
- * inside the bounds, over the border, in [color]; one lap takes two of the style's pulses.
+ * inside the bounds, over the border, in [color]; one lap takes two of the style's pulses. When
+ * the user asked for less movement the whole edge is lit instead.
  */
 @Composable
 internal fun Modifier.loadingBorder(shape: Shape, color: Color): Modifier {
+    if (PixaTheme.reducedMotion) {
+        return progressSemantics().border(max(PixaTheme.decoration.borderWidth, 2.dp), color, shape)
+    }
     val lap = PixaTheme.motion.pulseMillis * 2
     val phase by rememberInfiniteTransition().animateFloat(
         initialValue = 0f,

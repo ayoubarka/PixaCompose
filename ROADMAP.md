@@ -66,7 +66,14 @@ The test for every change: a new style must never require editing a component.
   - Added after: `PixaTimelineRow`, one timeline row for a lazy list, its line broken between groups.
   - Added after: an optional `ripple`, on by default, on `PixaPillNavBar` and `PixaBottomBar` (off by default on the `selected` form of `PixaSurface`); it is drawn by the library, on top of the style's press effect. The pill bar's selected colours switch at once, only the label animates.
   - Added after: `years` on `PixaCalendar` and `PixaDatePicker`: the title opens the years beside the twelve months; on by default in the picker. `PixaDateLabels` gained `chooseMonth`.
-  - Not done: `labelLast` on bar charts, the tap marker also lists the `labelLast` point.
+- [x] **5i. Shared by Petrilo and RepVolta** (2026-12-23, from a review of both apps, which carried copies of the first two)
+  - Pickers: `PixaOptionTile`, `PixaOptionRow`, `PixaSearchSelect`, `PixaMultiSearchSelect` with `PixaSearchSelectLabels`. `rank` replaces the apps' `first`, `last` and `leading`; `pinned` keeps "Other" in the results.
+  - Reduced motion: `PixaTheme(reducedMotion)` follows the system and `PixaTheme.reducedMotion` reads it; `PixaTheme.motion` turns instant, so no component changed except the looping ones and `PixaDayStrip`.
+  - Reading: `PixaText(AnnotatedString)`, `PixaTable`.
+  - Options: `labelLast` on `PixaBarChart` (one series or stacked), `start` on `PixaNumberPad`, `size` on `PixaStepper`, `ringGap` on `PixaAvatar`. The tap marker no longer lists the `labelLast` point twice.
+  - Showcase: `PickersSection`, `ArticleSection`; open sheets in `overlays/*-searchselect-*`.
+  - Waiting for a second use: radar chart, score dots, contents bar, bars that hide on scroll, drag to reorder.
+  - Not checked on a device: the system setting switching reduced motion, the search sheet above the keyboard, sideways scroll of the table inside a scrolling page.
 - [ ] **6. Polish** - pixel-diff snapshot tests, docs site, 2.0.0 release.
 
 Waiting for an app to ask: translucent fills on `PixaSurface` (gradients came with 5h).

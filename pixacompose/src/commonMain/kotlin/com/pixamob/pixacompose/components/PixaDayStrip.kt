@@ -76,10 +76,11 @@ public fun PixaDayStrip(
     val focus = selected ?: today
     // The first centring jumps; later ones glide.
     val placed = remember { booleanArrayOf(false) }
+    val glide = !PixaTheme.reducedMotion
     LaunchedEffect(focus, days) {
         val index = days.indexOf(focus)
         if (index < 0) return@LaunchedEffect
-        state.centreOn(index, animate = placed[0])
+        state.centreOn(index, animate = placed[0] && glide)
         placed[0] = true
     }
     val anyDots = days.any { dots(it).isNotEmpty() }

@@ -167,7 +167,11 @@ fun ShowcaseApp(
 
             EntrySection()
 
+            PickersSection()
+
             FormsSection()
+
+            ArticleSection()
 
             ImageSection()
 

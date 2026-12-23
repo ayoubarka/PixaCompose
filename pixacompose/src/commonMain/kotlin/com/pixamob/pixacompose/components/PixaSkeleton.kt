@@ -16,13 +16,17 @@ import com.pixamob.pixacompose.theme.PixaTheme
 
 /**
  * A pulsing placeholder for content that is still loading. Size it with [modifier] to match
- * what it stands in for.
+ * what it stands in for. It holds still when the user asked for less movement.
  */
 @Composable
 public fun PixaSkeleton(
     modifier: Modifier = Modifier,
     shape: Shape = PixaTheme.shapes.md,
 ) {
+    if (PixaTheme.reducedMotion) {
+        Box(modifier.background(PixaTheme.colors.muted, shape))
+        return
+    }
     val transition = rememberInfiniteTransition()
     val alpha by transition.animateFloat(
         initialValue = 1f,

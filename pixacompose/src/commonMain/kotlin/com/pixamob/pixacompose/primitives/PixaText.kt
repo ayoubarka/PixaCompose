@@ -7,6 +7,7 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.takeOrElse
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
@@ -32,6 +33,43 @@ public fun PixaText(
     /** Keeps at least this many lines of height, so texts in a row line up when some wrap. */
     minLines: Int = 1,
     /** Called with the text's layout, for instance to learn whether it overflowed [maxLines]. */
+    onTextLayout: ((TextLayoutResult) -> Unit)? = null,
+) {
+    val resolvedColor = color.takeOrElse { style.color.takeOrElse { LocalPixaContentColor.current } }
+    BasicText(
+        text = text,
+        modifier = modifier,
+        style = style.merge(color = resolvedColor, textAlign = textAlign ?: TextAlign.Unspecified),
+        maxLines = maxLines,
+        minLines = minLines,
+        overflow = overflow,
+        onTextLayout = onTextLayout,
+    )
+}
+
+/**
+ * Text with bold, italic, code or links inside a line. Links are drawn and tapped as their
+ * [LinkAnnotation][androidx.compose.ui.text.LinkAnnotation] says. Underline them, and add a
+ * colour only if it reads as text on the background, which a bright primary may not:
+ *
+ * ```
+ * val link = TextLinkStyles(SpanStyle(textDecoration = TextDecoration.Underline))
+ * PixaText(buildAnnotatedString {
+ *     append("Read the ")
+ *     withLink(LinkAnnotation.Clickable("guide", link) { openGuide() }) { append("feeding guide") }
+ * })
+ * ```
+ */
+@Composable
+public fun PixaText(
+    text: AnnotatedString,
+    modifier: Modifier = Modifier,
+    style: TextStyle = LocalPixaTextStyle.current,
+    color: Color = Color.Unspecified,
+    textAlign: TextAlign? = null,
+    maxLines: Int = Int.MAX_VALUE,
+    overflow: TextOverflow = TextOverflow.Clip,
+    minLines: Int = 1,
     onTextLayout: ((TextLayoutResult) -> Unit)? = null,
 ) {
     val resolvedColor = color.takeOrElse { style.color.takeOrElse { LocalPixaContentColor.current } }

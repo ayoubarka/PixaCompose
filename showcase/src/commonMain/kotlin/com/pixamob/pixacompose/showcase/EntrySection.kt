@@ -91,4 +91,8 @@ fun EntrySection() {
         customKey = { PixaText("Last") },
         onCustomKey = { weight = "60" },
     )
+    // Empty: − and + count from last time's value, shown as the placeholder.
+    var next by remember { mutableStateOf("") }
+    PixaInput(next, {}, Modifier.fillMaxWidth(), readOnly = true, placeholder = "60", trailing = { PixaText("kg") })
+    PixaNumberPad(value = next, onValueChange = { next = it }, step = 2.5, start = 60.0, onNext = {})
 }

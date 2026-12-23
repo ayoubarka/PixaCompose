@@ -56,6 +56,8 @@ public class PixaNumberPadLabels(
  * ```
  *
  * @param step what − and + add or take away; null hides them.
+ * @param start what − and + count from while the value is empty, such as last time's weight
+ * shown as a placeholder; 0 when null.
  * @param min the lowest value the − key goes to.
  * @param customKey content of the key left of Next, e.g. "Same as last set"; [onCustomKey] runs on tap.
  */
@@ -65,6 +67,7 @@ public fun PixaNumberPad(
     onValueChange: (String) -> Unit,
     modifier: Modifier = Modifier,
     step: Double? = 1.0,
+    start: Double? = null,
     min: Double = 0.0,
     decimal: Boolean = true,
     maxLength: Int = 8,
@@ -85,9 +88,7 @@ public fun PixaNumberPad(
         if (next.length <= maxLength) onValueChange(next)
     }
     fun stepBy(delta: Double) {
-        val current = value.replace(separator, '.').toDoubleOrNull() ?: 0.0
-        val decimals = maxOf(decimalsOf(value, separator), decimalsOf(delta.toString(), '.'))
-        onValueChange(formatDecimal((current + delta).coerceAtLeast(min), decimals, separator))
+        onValueChange(steppedValue(value, delta, start, min, separator))
     }
 
     PixaSurface(modifier.fillMaxWidth(), color = colors.muted, contentColor = colors.foreground, shape = RectangleShape) {
@@ -154,6 +155,14 @@ private fun RowScope.Key(
     ) {
         ProvideContentStyle(ink, if (action || primary) PixaTheme.typography.label else PixaTheme.typography.h3) { content() }
     }
+}
+
+/** [value] plus [delta], counted from [start] while [value] is not a number yet, and not under [min]. */
+internal fun steppedValue(value: String, delta: Double, start: Double?, min: Double, separator: Char): String {
+    val typed = value.replace(separator, '.').toDoubleOrNull()
+    val from = typed ?: start ?: 0.0
+    val fromDecimals = if (typed != null) decimalsOf(value, separator) else decimalsOf(from.toString(), '.')
+    return formatDecimal((from + delta).coerceAtLeast(min), maxOf(fromDecimals, decimalsOf(delta.toString(), '.')), separator)
 }
 
 /** Digits after the separator in [text]; 0 when there are none. */

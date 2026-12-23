@@ -89,6 +89,8 @@ fun TilesSection(switcherInitiallyOpen: Boolean = false) {
             ) { PixaText(profile.name.take(1)) }
         }
         PixaAvatar(size = PixaAvatarSize.Xl, color = colors.primary, contentColor = colors.primaryForeground) { PixaText("AO") }
+        // No gap: the ring sits tight on the face.
+        PixaAvatar(size = PixaAvatarSize.Lg, ringColor = colors.primary, ringGap = 0.dp) { PixaText("T") }
     }
 
     PixaText("Avatar row", style = PixaTheme.typography.h3)

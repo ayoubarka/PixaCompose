@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import kotlin.jvm.JvmName
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.patrykandpatrick.vico.compose.cartesian.data.CartesianChartModel
 import com.patrykandpatrick.vico.compose.cartesian.data.CartesianLayerRangeProvider
@@ -118,6 +119,7 @@ public fun PixaLineChart(
     ChartFrame(
         listOf(layer), model, labels, modifier.then(reveal), formatValue,
         yStep = fitted?.step, guides = guides, visiblePoints = visiblePoints, interactive = interactive,
+        extraPointsAt = { x -> if (labelLast) shown.count { it.values.lastIndex == x } else 0 },
     )
 }
 
@@ -150,12 +152,12 @@ private fun lineOf(
 
 /** A series' newest value: no line, a larger dot in its colour and the value written over it. */
 @Composable
-private fun lastPointOf(color: Color, formatValue: (Double) -> String): LineCartesianLayer.Line {
+internal fun lastPointOf(color: Color, formatValue: (Double) -> String, dotSize: Dp = LastPointSize): LineCartesianLayer.Line {
     val dot = rememberShapeComponent(fill = Fill(color), shape = CircleShape)
     return LineCartesianLayer.rememberLine(
         fill = remember { LineCartesianLayer.LineFill.single(Fill(Color.Transparent)) },
         areaFill = null,
-        pointProvider = remember(dot) { LineCartesianLayer.PointProvider.single(LineCartesianLayer.Point(dot, LastPointSize)) },
+        pointProvider = remember(dot) { LineCartesianLayer.PointProvider.single(LineCartesianLayer.Point(dot, dotSize)) },
         dataLabel = valueLabel(),
         dataLabelValueFormatter = valueFormatter(formatValue),
     )

@@ -141,6 +141,11 @@ private fun MoreCharts() {
         )
     }
     PixaCard(Modifier.fillMaxWidth()) {
+        caption("Food per day, the latest total labelled")
+        PixaBarChart(values = listOf(180, 210, 165, 240, 190, 205, 198), labels = Days, labelLast = true, formatValue = { "${it.toInt()} g" })
+        PixaBarChart(series = food, labels = Days, stacked = true, labelLast = true)
+    }
+    PixaCard(Modifier.fillMaxWidth()) {
         caption("A month of steps, scroll and pinch")
         PixaBarChart(
             values = List(30) { 4000 + (it * 2654) % 6000 },

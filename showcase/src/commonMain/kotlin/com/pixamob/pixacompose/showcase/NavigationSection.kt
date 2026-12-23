@@ -23,6 +23,7 @@ import com.pixamob.pixacompose.components.PixaMenuItem
 import com.pixamob.pixacompose.components.PixaSelect
 import com.pixamob.pixacompose.components.PixaSlider
 import com.pixamob.pixacompose.components.PixaStepper
+import com.pixamob.pixacompose.components.PixaStepperSize
 import com.pixamob.pixacompose.components.PixaTimeline
 import com.pixamob.pixacompose.components.PixaTab
 import com.pixamob.pixacompose.components.PixaTabs
@@ -70,6 +71,7 @@ fun NavigationSection(selectInitiallyOpen: Boolean = false) {
     PixaText("Stepper", style = PixaTheme.typography.h3)
     var step by remember { mutableIntStateOf(1) }
     PixaStepper(steps = 4, current = step)
+    PixaStepper(steps = 4, current = step, size = PixaStepperSize.Lg)
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         PixaButton(onClick = { if (step > 0) step-- }, variant = PixaButtonVariant.Outline, size = PixaButtonSize.Sm) { PixaText("Back") }
         PixaButton(onClick = { if (step < 4) step++ }, size = PixaButtonSize.Sm) { PixaText("Next") }

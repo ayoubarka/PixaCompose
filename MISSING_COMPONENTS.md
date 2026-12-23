@@ -7,6 +7,21 @@ so it can be tested against a real screen.
 
 Nothing here is decided: apply "Add nothing until a real app needs it" to each entry.
 
+## From Petrilo and RepVolta, review of both apps (2026-12-23)
+
+**Status: all built** (ROADMAP 5i). The apps still use their stand-ins until they switch.
+
+| Gap | Built as | Stand-in to remove |
+|---|---|---|
+| Option cards, a row of them, a searchable select for one or several values | `PixaOptionTile`, `PixaOptionRow`, `PixaSearchSelect`, `PixaMultiSearchSelect` | Both: `ui/components/OptionTile.kt`, `ButtonGroup.kt`, `SearchPicker.kt`, `SelectField.kt` |
+| Reduced motion | `PixaTheme.reducedMotion`, followed by `PixaTheme.motion` | Both: `ui/components/ReducedMotion*.kt` |
+| Bold, italic, code and links in text | `PixaText(AnnotatedString)` | Petrilo: `BasicText` in `ui/blog/RichText.kt` |
+| Table with a fixed first column | `PixaTable` | Petrilo: `ui/blog/TableView.kt` |
+| Newest value on a bar chart | `PixaBarChart(labelLast)` | Petrilo: `latestGuide()` in `ui/log/LogCards.kt` |
+| Number pad stepping from last time's value | `PixaNumberPad(start)`; Done fits `customKey` | RepVolta: `NumberPad` in `ui/workout/LiveWorkoutScreen.kt` |
+| Larger stepper | `PixaStepper(size = PixaStepperSize.Lg)` | Petrilo: `ui/components/Stepper.kt` |
+| Avatar ring gap | `PixaAvatar(ringGap)` | None |
+
 ## From Petrilo, UI refresh (2026-12-08)
 
 The stand-ins are in the Petrilo repo (`PetriloApp-KMP`, branches `ui-refresh-step0` to

@@ -6,7 +6,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -73,6 +75,8 @@ internal fun valueFormatter(formatValue: (Double) -> String): CartesianValueForm
  * null fits every point.
  * @param interactive false draws a picture only: no marker under the finger and no hold on
  * sideways drags, so the chart can sit in a pager or a tappable card.
+ * @param extraPointsAt how many of the line points at an x, the last ones, only carry a label
+ * (`labelLast`) and so stay out of the marker.
  */
 @Composable
 internal fun ChartFrame(
@@ -87,6 +91,7 @@ internal fun ChartFrame(
     endYStep: Double? = null,
     visiblePoints: Int? = null,
     interactive: Boolean = true,
+    extraPointsAt: (Int) -> Int = { 0 },
 ) {
     val colors = PixaTheme.colors
     val label = rememberAxisLabelComponent(PixaTheme.typography.caption.copy(color = colors.mutedForeground))
@@ -96,7 +101,7 @@ internal fun ChartFrame(
     }
     val chart = rememberCartesianChart(
         *layers.toTypedArray(),
-        marker = if (interactive) rememberMarker(formatValue) else null,
+        marker = if (interactive) rememberMarker(formatValue, extraPointsAt) else null,
         markerController = if (visiblePoints == null) remember { ScrubMarkerController() } else CartesianMarkerController.rememberShowOnPress(),
         decorations = rememberDecorations(guides, formatValue),
         startAxis = VerticalAxis.rememberStart(
@@ -141,8 +146,9 @@ internal fun ChartFrame(
 
 /** The label shown above the touched point: plain values, in the foreground color. */
 @Composable
-private fun rememberMarker(formatValue: (Double) -> String): DefaultCartesianMarker {
+private fun rememberMarker(formatValue: (Double) -> String, extraPointsAt: (Int) -> Int): DefaultCartesianMarker {
     val colors = PixaTheme.colors
+    val extras by rememberUpdatedState(extraPointsAt)
     return rememberDefaultCartesianMarker(
         label = rememberTextComponent(
             style = PixaTheme.typography.caption.copy(color = colors.background),
@@ -156,7 +162,7 @@ private fun rememberMarker(formatValue: (Double) -> String): DefaultCartesianMar
             DefaultCartesianMarker.ValueFormatter { _, targets ->
                 targets.flatMap { target ->
                     when (target) {
-                        is LineCartesianLayerMarkerTarget -> target.points.map { formatValue(it.entry.y) }
+                        is LineCartesianLayerMarkerTarget -> target.points.dropLast(extras(target.x.toInt())).map { formatValue(it.entry.y) }
                         is ColumnCartesianLayerMarkerTarget -> target.columns.map { formatValue(it.entry.y) }
                         is CandlestickCartesianLayerMarkerTarget -> with(target.entry) {
                             listOf("${formatValue(opening)} → ${formatValue(closing)}")
