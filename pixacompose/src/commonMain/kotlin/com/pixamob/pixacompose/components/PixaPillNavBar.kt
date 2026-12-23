@@ -103,7 +103,7 @@ private fun Capsule(modifier: Modifier, color: Color, contentColor: Color, fill:
 /**
  * One destination in a [PixaPillNavBar]. The [label] is always composed, so screen readers name
  * the item, but it only shows while [selected]; when the bar runs out of room it gets what the
- * icons leave, so give it one line with an ellipsis. [selectedColor] fills the selected pill, the
+ * icons leave, and is left out where it would be cut, such as on a small screen or in large text. [selectedColor] fills the selected pill, the
  * primary colour by default; [selectedContentColor] is its icon and label.
  */
 @Composable
@@ -151,7 +151,9 @@ public fun RowScope.PixaPillNavItem(
                     .clipToBounds()
                     .layout { measurable, constraints ->
                         val placeable = measurable.measure(constraints.copy(minWidth = 0))
-                        val width = (placeable.width * reveal.coerceIn(0f, 1f)).roundToInt()
+                        // The icon alone says more than the first letters of a label that is cut off.
+                        val fits = measurable.maxIntrinsicWidth(placeable.height) <= constraints.maxWidth
+                        val width = if (fits) (placeable.width * reveal.coerceIn(0f, 1f)).roundToInt() else 0
                         layout(width, placeable.height) { placeable.placeRelative(0, 0) }
                     }
                     .graphicsLayer { alpha = reveal.coerceIn(0f, 1f) },
