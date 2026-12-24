@@ -15,7 +15,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.use
-import com.pixamob.pixacompose.primitives.pixaFadeCircle
+import com.pixamob.pixacompose.primitives.pixaFadeArc
 import com.pixamob.pixacompose.primitives.pixaFadeEdges
 import kotlin.test.Test
 import kotlin.test.assertTrue
@@ -46,17 +46,27 @@ class FadeEdgesTest {
         assertTrue(right < 0.1f && left > 0.95f, "left $left, right $right")
     }
 
-    @Test
-    fun aCircleIsSolidInTheMiddleAndGoneAtItsRim() {
+    /** A red box on a blue one, cut to an arc around its bottom end corner. */
+    private fun arc(direction: LayoutDirection) =
         ImageComposeScene(width = 100, height = 100, density = Density(1f)) {
-            Box(Modifier.fillMaxSize().background(Color.Blue)) {
-                Box(Modifier.fillMaxSize().pixaFadeCircle(rim = 20.dp).background(Color.Red))
+            CompositionLocalProvider(LocalLayoutDirection provides direction) {
+                Box(Modifier.fillMaxSize().background(Color.Blue)) {
+                    Box(Modifier.fillMaxSize().pixaFadeArc(fade = 20.dp).background(Color.Red))
+                }
             }
-        }.use { scene ->
-            val map = scene.render().toComposeImageBitmap().toPixelMap()
-            assertTrue(map[50, 50].red > 0.95f && map[75, 50].red > 0.95f, "solid inside")
-            assertTrue(map[90, 50].red in 0.3f..0.7f, "half way through the rim: ${map[90, 50].red}")
-            assertTrue(map[99, 50].red < 0.1f && map[4, 4].red < 0.01f, "clear outside")
-        }
+        }.use { it.render().toComposeImageBitmap().toPixelMap() }
+
+    @Test
+    fun anArcIsSolidFromItsCornerAndMeltsOnlyAtItsEdge() {
+        val map = arc(LayoutDirection.Ltr)
+        assertTrue(map[99, 99].red > 0.95f && map[25, 99].red > 0.95f && map[99, 25].red > 0.95f, "solid along both sides")
+        assertTrue(map[10, 99].red in 0.3f..0.7f, "half way through the fade: ${map[10, 99].red}")
+        assertTrue(map[1, 1].red < 0.01f && map[1, 99].red < 0.1f, "clear past the arc")
+    }
+
+    @Test
+    fun theArcsCornerIsOnTheLeftInArabic() {
+        val map = arc(LayoutDirection.Rtl)
+        assertTrue(map[1, 98].red > 0.95f && map[98, 1].red < 0.01f)
     }
 }

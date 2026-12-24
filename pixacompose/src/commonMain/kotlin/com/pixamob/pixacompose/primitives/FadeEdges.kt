@@ -3,6 +3,7 @@ package com.pixamob.pixacompose.primitives
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
@@ -12,6 +13,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntSize
+import kotlin.math.roundToInt
 
 /**
  * Lets the content melt into whatever is behind it: each edge goes from clear to solid over its
@@ -39,22 +42,25 @@ public fun Modifier.pixaFadeEdges(fade: PaddingValues): Modifier = this
     }
 
 /**
- * Shows the content as a circle with a soft rim, as wide as its shorter side: solid in the middle
- * and clear at the edge, over the outer [rim] of the circle's radius. Nothing is left outside it.
+ * Shows the content as a quarter of a circle around one [corner] of its box, for a picture that
+ * sits in the corner of a panel. The arc's radius is the shorter side; the content is solid from
+ * the corner out and melts away over the last [fade] before the arc. The two sides that meet in
+ * the corner stay as they are. [corner] follows the layout direction.
  *
  * ```
- * PixaImage(photo, null, Modifier.size(180.dp).pixaFadeCircle(rim = 40.dp))
+ * PixaImage(photo, null, Modifier.align(Alignment.BottomEnd).size(180.dp).pixaFadeArc(fade = 40.dp))
  * ```
  */
-public fun Modifier.pixaFadeCircle(rim: Dp): Modifier = this
+public fun Modifier.pixaFadeArc(fade: Dp, corner: Alignment = Alignment.BottomEnd): Modifier = this
     .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
     .drawWithContent {
         drawContent()
-        val radius = size.minDimension / 2
+        val radius = size.minDimension
         if (radius <= 0f) return@drawWithContent
-        val soft = (rim.toPx() / radius).coerceIn(0.01f, 1f)
+        val soft = (fade.toPx() / radius).coerceIn(0.01f, 1f)
         val stops = Ease.map { (at, color) -> 1f - at * soft to color }.reversed().toTypedArray()
-        drawRect(Brush.radialGradient(*stops, center = center, radius = radius), blendMode = BlendMode.DstIn)
+        val center = corner.align(IntSize.Zero, IntSize(size.width.roundToInt(), size.height.roundToInt()), layoutDirection)
+        drawRect(Brush.radialGradient(*stops, center = Offset(center.x.toFloat(), center.y.toFloat()), radius = radius), blendMode = BlendMode.DstIn)
     }
 
 /** Slow at both ends: a straight ramp shows a line where it starts and stops. */
