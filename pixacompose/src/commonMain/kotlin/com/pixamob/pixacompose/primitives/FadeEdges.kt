@@ -11,6 +11,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.unit.Dp
 
 /**
  * Lets the content melt into whatever is behind it: each edge goes from clear to solid over its
@@ -35,6 +36,25 @@ public fun Modifier.pixaFadeEdges(fade: PaddingValues): Modifier = this
         if (right > 0f) rub(Offset(size.width, 0f), Offset(size.width - right, 0f))
         if (top > 0f) rub(Offset.Zero, Offset(0f, top))
         if (bottom > 0f) rub(Offset(0f, size.height), Offset(0f, size.height - bottom))
+    }
+
+/**
+ * Shows the content as a circle with a soft rim, as wide as its shorter side: solid in the middle
+ * and clear at the edge, over the outer [rim] of the circle's radius. Nothing is left outside it.
+ *
+ * ```
+ * PixaImage(photo, null, Modifier.size(180.dp).pixaFadeCircle(rim = 40.dp))
+ * ```
+ */
+public fun Modifier.pixaFadeCircle(rim: Dp): Modifier = this
+    .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+    .drawWithContent {
+        drawContent()
+        val radius = size.minDimension / 2
+        if (radius <= 0f) return@drawWithContent
+        val soft = (rim.toPx() / radius).coerceIn(0.01f, 1f)
+        val stops = Ease.map { (at, color) -> 1f - at * soft to color }.reversed().toTypedArray()
+        drawRect(Brush.radialGradient(*stops, center = center, radius = radius), blendMode = BlendMode.DstIn)
     }
 
 /** Slow at both ends: a straight ramp shows a line where it starts and stops. */
