@@ -15,10 +15,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import com.pixamob.pixacompose.primitives.autofill
 import com.pixamob.pixacompose.primitives.DisabledAlpha
 import com.pixamob.pixacompose.primitives.PixaSurface
 import com.pixamob.pixacompose.primitives.PixaText
@@ -47,10 +49,12 @@ public fun PixaInput(
     trailing: (@Composable () -> Unit)? = null,
     /** Draws the outline in the destructive color. Defaults to true inside a [PixaField] with an error. */
     isError: Boolean = LocalFieldInvalid.current,
+    /** What the phone's autofill may put here, such as the person's own email. Null, the default, keeps the field out of it. */
+    autofill: ContentType? = null,
 ) {
     TextFieldImpl(
         value, onValueChange, modifier, enabled, readOnly, placeholder, keyboardOptions, keyboardActions,
-        visualTransformation, singleLine = true, minLines = 1, maxLines = 1, leading, trailing, isError,
+        visualTransformation, singleLine = true, minLines = 1, maxLines = 1, leading, trailing, isError, autofill,
     )
 }
 
@@ -71,10 +75,12 @@ public fun PixaTextarea(
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     keyboardActions: KeyboardActions = KeyboardActions.Default,
     isError: Boolean = LocalFieldInvalid.current,
+    /** What the phone's autofill may put here, such as the person's own email. Null, the default, keeps the field out of it. */
+    autofill: ContentType? = null,
 ) {
     TextFieldImpl(
         value, onValueChange, modifier, enabled, readOnly, placeholder, keyboardOptions, keyboardActions,
-        VisualTransformation.None, singleLine = false, minLines = minLines, maxLines = maxLines, null, null, isError,
+        VisualTransformation.None, singleLine = false, minLines = minLines, maxLines = maxLines, null, null, isError, autofill,
     )
 }
 
@@ -95,6 +101,7 @@ private fun TextFieldImpl(
     leading: (@Composable () -> Unit)?,
     trailing: (@Composable () -> Unit)?,
     isError: Boolean,
+    autofill: ContentType?,
 ) {
     val colors = PixaTheme.colors
     val source = remember { MutableInteractionSource() }
@@ -104,7 +111,7 @@ private fun TextFieldImpl(
     BasicTextField(
         value = value,
         onValueChange = onValueChange,
-        modifier = Modifier.minimumTouchTarget().then(modifier).fieldLabel(),
+        modifier = Modifier.minimumTouchTarget().then(modifier).fieldLabel().autofill(autofill),
         enabled = enabled,
         readOnly = readOnly,
         textStyle = textStyle,

@@ -12,11 +12,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
+import com.pixamob.pixacompose.primitives.autofill
 import com.pixamob.pixacompose.primitives.DisabledAlpha
 import com.pixamob.pixacompose.primitives.PixaSurface
 import com.pixamob.pixacompose.primitives.PixaText
@@ -35,6 +37,8 @@ public fun PixaCodeInput(
     length: Int = 6,
     enabled: Boolean = true,
     isError: Boolean = LocalFieldInvalid.current,
+    /** `ContentType.SmsOtpCode` lets the phone offer a code it was sent. Null keeps the field out of autofill. */
+    autofill: ContentType? = null,
 ) {
     val colors = PixaTheme.colors
     val source = remember { MutableInteractionSource() }
@@ -46,10 +50,10 @@ public fun PixaCodeInput(
         onValueChange = { new ->
             if (new.text.length <= length && new.text.all(Char::isDigit)) onValueChange(new.text)
         },
-        modifier = modifier,
+        modifier = modifier.autofill(autofill),
         enabled = enabled,
         singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
         interactionSource = source,
         // The boxes replace the usual text, so the inner field is deliberately not drawn.
         decorationBox = {

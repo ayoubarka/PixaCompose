@@ -39,6 +39,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
+import com.pixamob.pixacompose.primitives.autofill
 import com.pixamob.pixacompose.primitives.LocalPixaMinimumTouchTarget
 import com.pixamob.pixacompose.primitives.PixaBorder
 import com.pixamob.pixacompose.primitives.PixaSurface
@@ -210,6 +211,7 @@ private fun Segment(
         },
         modifier = modifier
             .semantics { contentDescription = description }
+            .autofill(null)
             // The caller reads its live state here: focus can leave in the middle of an edit,
             // before this segment recomposes with the new text.
             .onFocusChanged { state -> if (!state.isFocused) onLeave() }
@@ -224,7 +226,7 @@ private fun Segment(
             },
         enabled = enabled,
         singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword, imeAction = ImeAction.Next),
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next),
         interactionSource = source,
         // The segment draws its own text, so the inner field is deliberately not drawn.
         decorationBox = {
