@@ -43,19 +43,17 @@ fun OverlaysSection(toasts: PixaToastState, initiallyOpen: OverlayDemo? = null) 
     val gap = Arrangement.spacedBy(12.dp)
 
     LaunchedEffect(Unit) {
-        if (initiallyOpen == OverlayDemo.Toast) {
-            toasts.show("Changes saved", "Your profile was updated.", PixaToastVariant.Success)
-            toasts.show("Reminder moved", "It is now due on Friday.")
-            toasts.show("Upload failed", "Check your connection.", PixaToastVariant.Destructive)
-        }
+        if (initiallyOpen == OverlayDemo.Toast) repeat(3) { toasts.showSample(it) }
     }
+
+    var toastCount by remember { mutableStateOf(0) }
 
     PixaText("Overlays", style = PixaTheme.typography.h3)
     Row(horizontalArrangement = gap) {
         PixaButton(onClick = { open = OverlayDemo.Dialog }, variant = PixaButtonVariant.Outline) { PixaText("Dialog") }
         PixaButton(onClick = { open = OverlayDemo.Sheet }, variant = PixaButtonVariant.Outline) { PixaText("Sheet") }
         PixaButton(
-            onClick = { toasts.show("Changes saved", "Your profile was updated.", PixaToastVariant.Success) },
+            onClick = { toasts.showSample(toastCount++) },
             variant = PixaButtonVariant.Outline,
         ) { PixaText("Toast") }
     }
@@ -132,5 +130,14 @@ fun OverlaysSection(toasts: PixaToastState, initiallyOpen: OverlayDemo? = null) 
         )
         PixaButton(onClick = close, modifier = Modifier.fillMaxWidth()) { PixaText("Copy link") }
         PixaButton(onClick = close, modifier = Modifier.fillMaxWidth(), variant = PixaButtonVariant.Ghost) { PixaText("Cancel") }
+    }
+}
+
+/** A different toast each time, so tapping the button a few times shows a stack. */
+private fun PixaToastState.showSample(index: Int) {
+    when (index % 3) {
+        0 -> show("Changes saved", "Your profile was updated.", PixaToastVariant.Success)
+        1 -> show("Reminder moved", "It is now due on Friday.")
+        else -> show("Upload failed", "Check your connection.", PixaToastVariant.Destructive)
     }
 }

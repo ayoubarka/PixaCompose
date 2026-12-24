@@ -175,7 +175,7 @@ All take `visible` and `onDismissRequest` and stay composed so they can animate 
 | `PixaPopover(visible, onDismissRequest, side) { }` | Panel anchored to the layout it is declared in. |
 | `PixaMenu(visible, onDismissRequest) { PixaMenuItem(onClick) { } }` | Anchored action list. |
 | `PixaTooltip(tooltip = { }) { content }` | Hover on desktop, long press on touch. |
-| `rememberPixaToastState()`, `state.show(title, description, variant)`, `PixaToastHost(state, position, offset)` | Toasts. Variants: Default, Success, Destructive. Put one host at the root of the app, above the content, aligned to match `position` (Top or Bottom); `offset` keeps them clear of a top bar. |
+| `rememberPixaToastState()`, `state.show(title, description, variant)`, `PixaToastHost(state, position, offset)` | Toasts. Variants: Default, Success, Destructive. The newest is in front with up to two behind it; more wait their turn. A bar shows the time left; touching the stack (or hovering) fans it out and stops the countdown until the touch ends. `durationMillis` sets the time, `Long.MAX_VALUE` keeps a toast. Put one host at the root of the app, above the content, aligned to match `position` (Top or Bottom); `offset` keeps them clear of a top bar. |
 
 ### Optional modules
 

@@ -74,6 +74,10 @@ The test for every change: a new style must never require editing a component.
   - Showcase: `PickersSection`, `ArticleSection`; open sheets in `overlays/*-searchselect-*`.
   - Waiting for a second use: radar chart, score dots, contents bar, bars that hide on scroll, drag to reorder.
   - Not checked on a device: the system setting switching reduced motion, the search sheet above the keyboard, sideways scroll of the table inside a scrolling page.
+- [x] **5l. Stacked toasts** (2026-12-24, asked for by the owner, after shadcn's toast)
+  - `PixaToastHost` draws a stack: the newest in front, two more behind it, the rest waiting with their countdown stopped instead of being dropped. Each toast has a bar with the time left. Touching or hovering the stack fans it out and stops every countdown. No API change.
+  - Toasts now take touches: a tap on one no longer reaches what is behind it, such as a sheet's backdrop.
+  - Snapshots: `overlays/*-toast*`; behaviour in `ToastTest`. Not checked on a device: holding the stack with a finger, and the countdown after the app returns from the background.
 - [ ] **6. Polish** - pixel-diff snapshot tests, docs site, 2.0.0 release.
 
 Waiting for an app to ask: translucent fills on `PixaSurface` (gradients came with 5h).
