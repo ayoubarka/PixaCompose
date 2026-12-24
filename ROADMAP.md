@@ -83,6 +83,10 @@ The test for every change: a new style must never require editing a component.
   - `PixaSheet(header, closeLabel, footer, scrollable)`: a title with a close button and the actions stay in place, only the fields scroll. Not checked: a list inside still does not hand a downward drag to the sheet.
   - Options: `shape`, `border` and the `Xl` size on `PixaButton`; `selectedContentColor` on `PixaDayStrip`.
   - Showcase: `HeroSection`; taps, mirroring and reduced motion in `ChoiceTest`.
+- [x] **5l. Stacked toasts** (2026-12-24, asked for by the owner, after shadcn's toast)
+  - `PixaToastHost` draws a stack: the newest in front, two more behind it, the rest waiting with their countdown stopped instead of being dropped. Each toast has a bar with the time left. Touching or hovering the stack fans it out and stops every countdown. No API change.
+  - Toasts now take touches: a tap on one no longer reaches what is behind it, such as a sheet's backdrop.
+  - Snapshots: `overlays/*-toast*`; behaviour in `ToastTest`. Not checked on a device: holding the stack with a finger, and the countdown after the app returns from the background.
 - [ ] **6. Polish** - pixel-diff snapshot tests, docs site, 2.0.0 release.
 
 Waiting for an app to ask: translucent fills on `PixaSurface` (gradients came with 5h).
