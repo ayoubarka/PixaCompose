@@ -87,6 +87,10 @@ The test for every change: a new style must never require editing a component.
   - `PixaToastHost` draws a stack: the newest in front, two more behind it, the rest waiting with their countdown stopped instead of being dropped. Each toast has a bar with the time left. Touching or hovering the stack fans it out and stops every countdown. No API change.
   - Toasts now take touches: a tap on one no longer reaches what is behind it, such as a sheet's backdrop.
   - Snapshots: `overlays/*-toast*`; behaviour in `ToastTest`. Not checked on a device: holding the stack with a finger, and the countdown after the app returns from the background.
+- [x] **5m. Place fields** (2026-12-26, asked for by the owner, for Petrilo's store)
+  - `PixaPlaceFields` with `PixaPlace`, `PixaPlaces`, `PixaPlaceLabels` and `PixaPlaceErrors`: country, state, city and postal code, linked. A code of another city is pointed out with a button that takes that city; it never changes the city alone. What the list misses can be kept.
+  - New optional module `pixacompose-places`: the 50 US states and Washington DC from GeoNames (owner's choice), no library. Not in it: army post offices and Puerto Rico.
+  - Showcase: `PlacesSection`; the city sheet in `interaction/*-city-sheet`. Not checked on a device: autofill of the postal code, and the city sheet above the keyboard. iOS compiles only.
 - [ ] **6. Polish** - pixel-diff snapshot tests, docs site, 2.0.0 release.
 
 Waiting for an app to ask: translucent fills on `PixaSurface` (gradients came with 5h).

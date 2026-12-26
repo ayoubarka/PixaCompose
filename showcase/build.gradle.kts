@@ -34,6 +34,7 @@ kotlin {
             implementation(project(":pixacompose"))
             implementation(project(":pixacompose-media"))
             implementation(project(":pixacompose-charts"))
+            implementation(project(":pixacompose-places"))
         }
         jvmMain.dependencies {
             implementation(compose.desktop.currentOs)

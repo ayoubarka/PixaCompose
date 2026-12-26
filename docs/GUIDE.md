@@ -178,6 +178,7 @@ Trailing lambdas are content slots.
 | `PixaOptionRow(options, selected, onSelect, picture = { option -> }) { option -> label }` | Two to four equal option tiles, one picked: units, a pet's sex. Not with `PixaFitText` labels. |
 | `PixaSearchSelect(options, selected, onSelect, expanded, onExpandedChange, title, label = { "name" }, rank, pinned, columns, labels, picture)` | Field that opens a sheet with a search field over a grid of option tiles, for a long list. Alphabetical by `label`; search ignores case and accents. `rank` puts options first (-1) or last (1); `pinned` ones ("Other") stay whatever is typed. `picture` gets null for the empty field. |
 | `PixaMultiSearchSelect(options, selected: Set, onToggle, ...)` | The same for several values: the sheet stays open until Done, and chosen values show as chips under the field that a tap removes. |
+| `PixaPlaceFields(value: PixaPlace, onValueChange, places, errors, labels)` | Country, state, city and postal code that fill each other in: a city brings its state, a postal code all three. `places` is a `PixaPlaces`: `rememberPixaUsPlaces()` from the optional `pixacompose-places` (show `PixaPlacesCredit` with the app's licences), or your own list. |
 
 ### Navigation
 

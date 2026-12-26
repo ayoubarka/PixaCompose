@@ -14,6 +14,7 @@ pixacompose/src/commonMain/kotlin/com/pixamob/pixacompose/
 ├── components/   one small file per component
 └── styles/       built-in styles; the only place raw colors are allowed
 pixacompose-media/  optional module: PixaImage on Coil (other media types go here too)
+pixacompose-places/ optional module: cities and postal codes for PixaPlaceFields; UsPlaceData.kt is written by tools/us.py
 pixacompose-charts/ optional module: line, bar, scatter, combo, candlestick, pie charts on Vico
 showcase/         shared showcase UI, desktop main, snapshot test
 androidApp/       thin Android wrapper

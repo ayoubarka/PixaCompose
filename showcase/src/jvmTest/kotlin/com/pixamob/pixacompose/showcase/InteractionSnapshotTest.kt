@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -28,7 +29,10 @@ import com.pixamob.pixacompose.components.PixaButtonVariant
 import com.pixamob.pixacompose.components.PixaCalendar
 import com.pixamob.pixacompose.components.PixaPillNavBar
 import com.pixamob.pixacompose.components.PixaPillNavItem
+import com.pixamob.pixacompose.components.PixaPlace
+import com.pixamob.pixacompose.components.PixaPlaceFields
 import com.pixamob.pixacompose.components.PixaSlider
+import com.pixamob.pixacompose.places.PixaUsPlaces
 import com.pixamob.pixacompose.primitives.PixaIcon
 import com.pixamob.pixacompose.primitives.PixaIcons
 import com.pixamob.pixacompose.primitives.PixaText
@@ -61,6 +65,22 @@ class InteractionSnapshotTest {
                 scene.render()
                 scene.sendPointerEvent(PointerEventType.Press, Offset(600f, 150f))
                 save(scene, "${style.name.lowercase()}-slider")
+            }
+        }
+    }
+
+    @Test
+    fun cityFieldOpensItsSheet() {
+        for (style in PixaStyles.all) {
+            scene(style, height = 1400) {
+                var place by remember { mutableStateOf(PixaPlace("US", "TX")) }
+                PixaPlaceFields(place, { place = it }, PixaUsPlaces)
+            }.use { scene ->
+                scene.render()
+                scene.sendPointerEvent(PointerEventType.Press, Offset(200f, 800f))
+                scene.render(nanoTime = 50_000_000)
+                scene.sendPointerEvent(PointerEventType.Release, Offset(200f, 800f))
+                save(scene, "${style.name.lowercase()}-city-sheet")
             }
         }
     }

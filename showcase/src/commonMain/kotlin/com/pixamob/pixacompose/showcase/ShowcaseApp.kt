@@ -175,6 +175,8 @@ fun ShowcaseApp(
 
             FormsSection()
 
+            PlacesSection()
+
             ArticleSection()
 
             ImageSection()
