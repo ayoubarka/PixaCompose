@@ -28,6 +28,7 @@ The stand-ins are in the Petrilo repo, branch `claude/project-thread-m5z66j`, un
 | Hero panel with a hanging card | **Built**: `PixaHeroPanel` (5k) | | None |
 | Avatar tabs on tiles, with a fixed "add" | **Built**: `PixaAvatarTabs` (5k) | | None |
 | A round, larger checkbox in a given colour | **Built**: `PixaCheckbox(size, shape, color, contentColor)` | | None |
+| Pictures over the whole screen, with zoom | **Built**: `PixaImageViewer`, `PixaZoomable` (media), `PixaFullScreen` | | None |
 | Which part of a cropped picture shows | **Built**: `PixaImage(alignment)` | | None |
 | Chips with a plain fill while unselected | **Built**: `PixaChip(unselectedColor)` | | None |
 | Colour of what is inside a progress ring | **Built**: `PixaCircularProgress(contentColor)` | | None |

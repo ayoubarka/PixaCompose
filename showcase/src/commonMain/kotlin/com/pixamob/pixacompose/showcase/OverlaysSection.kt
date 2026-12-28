@@ -32,9 +32,10 @@ import com.pixamob.pixacompose.components.PixaTooltip
 import com.pixamob.pixacompose.primitives.PixaIcon
 import com.pixamob.pixacompose.primitives.PixaIcons
 import com.pixamob.pixacompose.primitives.PixaText
+import com.pixamob.pixacompose.media.PixaImageViewer
 import com.pixamob.pixacompose.theme.PixaTheme
 
-enum class OverlayDemo { Dialog, Sheet, FormSheet, Popover, Menu, Toast }
+enum class OverlayDemo { Dialog, Sheet, FormSheet, Popover, Menu, Toast, ImageViewer }
 
 /** @param initiallyOpen lets a snapshot test start with one overlay already showing. */
 @Composable
@@ -52,6 +53,8 @@ fun OverlaysSection(toasts: PixaToastState, initiallyOpen: OverlayDemo? = null) 
     PixaText("Overlays", style = PixaTheme.typography.h3)
     Row(horizontalArrangement = gap) {
         PixaButton(onClick = { open = OverlayDemo.Dialog }, variant = PixaButtonVariant.Outline) { PixaText("Dialog") }
+        PixaButton(onClick = { open = OverlayDemo.ImageViewer }, variant = PixaButtonVariant.Outline) { PixaText("Image viewer") }
+        PixaImageViewer(visible = open == OverlayDemo.ImageViewer, onDismissRequest = close, models = listOf(SampleImage, SampleImage))
         PixaButton(onClick = { open = OverlayDemo.Sheet }, variant = PixaButtonVariant.Outline) { PixaText("Sheet") }
         PixaButton(
             onClick = { toasts.showSample(toastCount++) },

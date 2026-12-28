@@ -36,7 +36,7 @@ through `typography.copy(...)`.
 | Module | Purpose |
 |---|---|
 | `:pixacompose` | The published library (`com.pixamob:pixacompose`) |
-| `:pixacompose-media` | Optional. `PixaImage`, loaded with Coil (`com.pixamob:pixacompose-media`) |
+| `:pixacompose-media` | Optional. `PixaImage`, loaded with Coil, and `PixaImageViewer`, full screen with zoom (`com.pixamob:pixacompose-media`) |
 | `:pixacompose-charts` | Optional. Line, bar, scatter, combo, candlestick and pie charts, drawn with Vico (`com.pixamob:pixacompose-charts`) |
 | `:pixacompose-places` | Optional. US states, cities and ZIP codes for `PixaPlaceFields`, from GeoNames, CC BY 4.0 (`com.pixamob:pixacompose-places`) |
 | `:showcase` | Shared showcase UI, desktop entry point, snapshot test |
