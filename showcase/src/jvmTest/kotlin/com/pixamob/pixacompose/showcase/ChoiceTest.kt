@@ -16,6 +16,7 @@ import com.pixamob.pixacompose.components.PixaAnimatedIcon
 import com.pixamob.pixacompose.components.PixaAvatar
 import com.pixamob.pixacompose.components.PixaAvatarTabs
 import com.pixamob.pixacompose.components.PixaPictureOption
+import com.pixamob.pixacompose.components.PixaQuantityPicker
 import com.pixamob.pixacompose.components.PixaSegmentedControl
 import com.pixamob.pixacompose.components.PixaSwatchPicker
 import com.pixamob.pixacompose.primitives.PixaText
@@ -43,6 +44,25 @@ class ChoiceTest {
             scene.sendPointerEvent(PointerEventType.Release, Offset(x, y))
             frames(10)
         }
+    }
+
+    /** The keys are 40 dp wide, the number between them 28. */
+    private fun quantityAfter(x: Float, value: Int, onRemove: (() -> Unit)? = null): Int {
+        var got = value
+        tap(x) { PixaQuantityPicker(value, { got = it }, max = 3, onRemove = onRemove) }
+        return got
+    }
+
+    @Test
+    fun quantityStopsAtItsEnds() {
+        assertEquals(1, quantityAfter(40f, 2))
+        assertEquals(3, quantityAfter(176f, 2))
+        assertEquals(3, quantityAfter(176f, 3))
+        assertEquals(1, quantityAfter(40f, 1))
+        var removed = 0
+        assertEquals(1, quantityAfter(40f, 1) { removed++ })
+        assertEquals(2, quantityAfter(40f, 3) { removed++ })
+        assertEquals(1, removed)
     }
 
     private fun segmentAt(x: Float, rtl: Boolean = false, enabled: Boolean = true): String? {

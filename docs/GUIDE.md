@@ -172,6 +172,7 @@ Trailing lambdas are content slots.
 | `PixaPictureOption(selected, onClick, picture = { }) { label }` | One of many small pictures with a short caption, for a grid three to five across. The outline alone marks the selected one, so nothing covers the picture. |
 | `PixaSwatchPicker(options, selected, onSelect, color = { }, label = { })` | One colour out of a few, as round swatches that wrap; a ring marks the selected one. `label` names the colour for screen readers. |
 | `PixaSegmentedControl(options, selected, onSelect) { option -> }` | Two to four values in one capsule with a sliding thumb: a unit, a filter. Wraps its content; `Modifier.fillMaxWidth()` stretches it. `PixaTabs` switches pages. |
+| `PixaQuantityPicker(value, onValueChange, min, max, onRemove, removeIcon, labels)` | A small whole number between a − and a + key, for how many to buy. With `onRemove` the − key becomes a remove key at `min`. |
 | `PixaRatingPicker(value, onValueChange, max, color, selectedColor) { value -> }` | Row of square buttons for 1..`max`. Numbers by default; pass `{ PixaRatingFace(it) }` for faces. `selectedColor = { value -> }` gives each value its own selected colour (a mood scale). |
 | `PixaSelect(expanded, onExpandedChange, value = { }) { PixaMenuItem... }` | Field that opens a menu. |
 | `PixaOptionTile(selected, onClick, stacked, role, picture = { }) { label }` | One choice as a card: a small picture beside the label (above it when `stacked`), an outline and a tick when selected. `PixaActionTile` starts something; this holds a value. |

@@ -17,6 +17,7 @@ import com.pixamob.pixacompose.components.PixaButtonVariant
 import com.pixamob.pixacompose.components.PixaCheckbox
 import com.pixamob.pixacompose.components.PixaInput
 import com.pixamob.pixacompose.components.PixaNumberPad
+import com.pixamob.pixacompose.components.PixaQuantityPicker
 import com.pixamob.pixacompose.components.PixaSearchField
 import com.pixamob.pixacompose.components.PixaListItem
 import com.pixamob.pixacompose.components.PixaSwipeAction
@@ -79,6 +80,12 @@ fun EntrySection() {
             }
         }
     }
+
+    PixaText("Quantity", style = PixaTheme.typography.h3)
+    var quantity by remember { mutableStateOf(1) }
+    PixaQuantityPicker(quantity, { quantity = it }, max = 10)
+    var inCart by remember { mutableStateOf(2) }
+    PixaQuantityPicker(inCart, { inCart = it }, max = 10, onRemove = { inCart = 2 })
 
     PixaText("Number pad", style = PixaTheme.typography.h3)
     var weight by remember { mutableStateOf("62.5") }
