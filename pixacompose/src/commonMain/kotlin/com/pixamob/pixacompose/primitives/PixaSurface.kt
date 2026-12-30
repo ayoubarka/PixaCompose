@@ -73,8 +73,9 @@ public fun PixaSurface(
 /**
  * Clickable [PixaSurface]. Press feedback comes from the style's [PressEffect], not a ripple.
  *
- * @param loadingColor when specified, a light in this color runs around the edge, over the
- * border, to show the control is busy. Pick a color that stands out from the border.
+ * @param loadingColor when specified, the control is busy: it fades, takes no clicks, and a
+ * shimmer and a light around the edge run in this color, whatever [enabled] says. Pick a color
+ * that stands out from the border.
  */
 @Composable
 public fun PixaSurface(
@@ -96,11 +97,12 @@ public fun PixaSurface(
     content: @Composable BoxScope.() -> Unit,
 ) {
     val source = interactionSource ?: remember { MutableInteractionSource() }
+    val busy = loadingColor.isSpecified
     InteractiveSurface(
-        modifier, enabled, source,
-        Modifier.clickable(source, indication = null, enabled = enabled, role = role, onClick = onClick),
+        modifier, enabled || busy, source,
+        Modifier.clickable(source, indication = null, enabled = enabled && !busy, role = role, onClick = onClick),
         color, contentColor, shape, border, shadow, press, contentAlignment, content,
-        overlay = if (loadingColor.isSpecified) Modifier.loadingBorder(shape, loadingColor) else Modifier,
+        overlay = if (busy) Modifier.busy(shape, loadingColor) else Modifier,
         brush = brush,
     )
 }

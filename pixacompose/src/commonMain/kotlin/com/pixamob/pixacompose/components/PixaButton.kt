@@ -50,8 +50,8 @@ public enum class PixaButtonSize(internal val minHeight: Dp, internal val paddin
  * @param contentColor text and icon color to go with [color].
  * @param shape the style's button shape unless one button should differ.
  * @param border an outline in place of the [variant]'s, such as a provider's own; null for none.
- * @param loading runs a light around the button's edge and ignores taps, for an action that
- * is in progress. The content stays, so the button keeps its size.
+ * @param loading for an action that is in progress: the button fades, a shimmer and a light around
+ * its edge run, and it takes no taps, also when [enabled]. The content stays, so it keeps its size.
  */
 @Composable
 public fun PixaButton(
@@ -81,7 +81,7 @@ public fun PixaButton(
     val onContainer = contentColor.takeOrElse { variantContent }
 
     PixaSurface(
-        onClick = { if (!loading) onClick() },
+        onClick = onClick,
         modifier = modifier.defaultMinSize(minHeight = size.minHeight),
         enabled = enabled,
         role = Role.Button,

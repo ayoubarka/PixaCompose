@@ -43,6 +43,7 @@ import kotlinx.datetime.LocalDate
 import org.jetbrains.skia.EncodedImageFormat
 import java.io.File
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 private const val Width = 840
@@ -130,8 +131,28 @@ class InteractionSnapshotTest {
                     PixaButton(onClick = {}, variant = PixaButtonVariant.Outline, loading = true) { PixaText("Uploading") }
                     PixaButton(onClick = {}, variant = PixaButtonVariant.Destructive, loading = true) { PixaText("Deleting") }
                 }
-            }.use { save(it, "${style.name.lowercase()}-button-loading") }
+            }.use {
+                // Halfway through a sweep, where the shimmer is in the middle.
+                save(it, "${style.name.lowercase()}-button-loading", until = 900)
+            }
         }
+    }
+
+    @Test
+    fun loadingButtonTakesNoTaps() {
+        var taps = 0
+        var loading by mutableStateOf(false)
+        scene(PixaStyles.Minimal, height = 200) {
+            PixaButton(onClick = { taps++; loading = true }, modifier = Modifier.fillMaxSize(), loading = loading) { PixaText("Pay") }
+        }.use { scene ->
+            repeat(4) { i ->
+                scene.render(nanoTime = i * 200_000_000L)
+                scene.sendPointerEvent(PointerEventType.Press, Offset(200f, 100f))
+                scene.render(nanoTime = i * 200_000_000L + 50_000_000L)
+                scene.sendPointerEvent(PointerEventType.Release, Offset(200f, 100f))
+            }
+        }
+        assertEquals(1, taps)
     }
 
     /** Pixels that differ between an untouched bar and one held down on an idle item. */
@@ -193,9 +214,9 @@ class InteractionSnapshotTest {
             }
         }
 
-    private fun save(scene: ImageComposeScene, name: String) {
+    private fun save(scene: ImageComposeScene, name: String, until: Int = 1500) {
         var image = scene.render(nanoTime = 100_000_000)
-        for (millis in 200..1500 step 100) {
+        for (millis in 200..until step 100) {
             Thread.sleep(20)
             image = scene.render(nanoTime = millis * 1_000_000L)
         }

@@ -98,8 +98,8 @@ PixaCard(color = petColor, contentColor = petColor.pixaContentOn()) { PixaText(p
 ```
 
 Less movement: `PixaTheme` follows the system's Reduce Motion (iOS) or removed animations
-(Android). `PixaTheme.motion` then arrives at once, skeletons hold still and a loading button's
-whole edge is lit; spinners keep turning. Read `PixaTheme.reducedMotion` for the app's own
+(Android). `PixaTheme.motion` then arrives at once, skeletons hold still and a loading button
+is faded with its whole edge lit; spinners keep turning. Read `PixaTheme.reducedMotion` for the app's own
 animations, or pass `PixaTheme(reducedMotion = ...)` to decide yourself.
 
 Touch targets: tappable controls smaller than 48dp reserve 48dp around themselves. Provide
@@ -119,13 +119,13 @@ Trailing lambdas are content slots.
 |---|---|
 | `PixaText(text, style, color, textAlign, maxLines, overflow, minLines)` | All text. `text` is a `String`, or an `AnnotatedString` for bold, italic, code and links inside a line (style links with `TextLinkStyles`: underlined, coloured only if the colour reads as text). Takes the surrounding content color by default. `minLines` keeps that many lines of height, so texts in a row line up. |
 | `PixaIcon(imageVector or painter, contentDescription, tint, size)` | Icons. `PixaIcons` has only Check, Close, Plus, Minus and three chevrons; bring the app's own icon set. |
-| `PixaSurface(...)` | Fill, border, shadow, press feedback. Four forms: static, `onClick`, `checked`/`onCheckedChange`, `selected`/`onClick` (which takes `ripple`). Build custom tappable things on this. The `onClick` form takes `loadingColor` to run a busy light around its edge. The static and `onClick` forms take `brush`, painted over `color` (a flat one-hue gradient). |
+| `PixaSurface(...)` | Fill, border, shadow, press feedback. Four forms: static, `onClick`, `checked`/`onCheckedChange`, `selected`/`onClick` (which takes `ripple`). Build custom tappable things on this. The `onClick` form takes `loadingColor` for a busy control: faded, shimmering, a light around its edge, no clicks. The static and `onClick` forms take `brush`, painted over `color` (a flat one-hue gradient). |
 
 ### Actions and display (`components`)
 
 | Component | Use |
 |---|---|
-| `PixaButton(onClick, variant, size, loading, color, contentColor) { }` | Variants: Primary, Secondary, Outline, Ghost, Destructive. Sizes: Sm, Md, Lg. Put an icon in the content for an icon button; its corners are `PixaShapes.roles.button`, so pass `shape = PixaTheme.shapes.full` for a round one. `loading = true` runs a light around the edge and ignores taps; the label stays. `color`/`contentColor` override the fill for brand buttons. |
+| `PixaButton(onClick, variant, size, loading, color, contentColor) { }` | Variants: Primary, Secondary, Outline, Ghost, Destructive. Sizes: Sm, Md, Lg. Put an icon in the content for an icon button; its corners are `PixaShapes.roles.button`, so pass `shape = PixaTheme.shapes.full` for a round one. `loading = true` fades the button, runs a shimmer over it and a light around its edge, and takes no taps; the label stays. `color`/`contentColor` override the fill for brand buttons. |
 | `PixaCard(color, contentColor, contentPadding, brush) { }` | Container. Pass a color for colored tiles, and `brush` for a gradient (set `contentColor`, e.g. `pixaContentOn()`); a bento layout is cards in rows and columns. Its outline follows `decoration.containerBorderWidth` (see Theme for flat cards). |
 | `PixaListItem(onClick, leading, trailing, supporting) { headline }` | One row of a list or settings screen. |
 | `PixaBadge(variant, color) { }` | Small status label. Variants: Primary, Secondary, Outline, Destructive, Soft (faint fill, text in the colour). `color` gives Primary and Soft an app accent; the text should still say the status. |
