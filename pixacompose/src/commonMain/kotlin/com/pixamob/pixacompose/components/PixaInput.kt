@@ -18,6 +18,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.pixamob.pixacompose.primitives.autofill
@@ -29,7 +31,8 @@ import com.pixamob.pixacompose.theme.PixaShadow
 import com.pixamob.pixacompose.theme.PixaTheme
 
 /**
- * Single-line text field.
+ * Single-line text field. Typing starts with a capital letter; a field for something else, such
+ * as an email address, says so in [keyboardOptions] with its keyboard type or capitalization.
  *
  * @param leading content before the text, usually an icon.
  * @param trailing content after the text: an icon, a clear button, a unit.
@@ -61,6 +64,7 @@ public fun PixaInput(
 /**
  * Multi-line text field, three lines tall by default whatever it holds: more text scrolls inside
  * it, and at its end the drag goes on to the page. A larger [maxLines] lets it grow that far first.
+ * Sentences start with a capital letter unless [keyboardOptions] says otherwise.
  */
 @Composable
 public fun PixaTextarea(
@@ -115,7 +119,7 @@ private fun TextFieldImpl(
         enabled = enabled,
         readOnly = readOnly,
         textStyle = textStyle,
-        keyboardOptions = keyboardOptions,
+        keyboardOptions = keyboardOptions.startingWithCapital(),
         keyboardActions = keyboardActions,
         singleLine = singleLine,
         minLines = minLines,
@@ -153,4 +157,10 @@ private fun TextFieldImpl(
             }
         },
     )
+}
+
+/** Ordinary text starts with a capital letter, unless the caller chose a capitalization. */
+internal fun KeyboardOptions.startingWithCapital(): KeyboardOptions {
+    val isText = keyboardType == KeyboardType.Unspecified || keyboardType == KeyboardType.Text
+    return if (isText && capitalization == KeyboardCapitalization.Unspecified) copy(capitalization = KeyboardCapitalization.Sentences) else this
 }

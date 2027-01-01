@@ -36,6 +36,7 @@ internal fun Modal(
 ) {
     val state = remember { MutableTransitionState(false) }
     state.targetState = visible
+    EndTypingWhen(visible)
     if (!state.currentState && !state.targetState) return
 
     Dialog(
@@ -45,6 +46,7 @@ internal fun Modal(
         Box(
             modifier = Modifier
                 .fillMaxSize()
+                .pixaFocusRest()
                 // For touch only: a full-screen button without a name says nothing to a screen reader.
                 // Those close it with back, escape or the dismiss action on the panel below.
                 .pointerInput(onDismissRequest) { detectTapGestures { onDismissRequest() } },

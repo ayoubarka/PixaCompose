@@ -30,6 +30,9 @@ import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.graphics.takeOrElse
+import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -135,7 +138,8 @@ public fun PixaSurface(
 
 /**
  * One-of-many [PixaSurface] for radio buttons, tabs and other single-selection items. [ripple]
- * spreads a circle in the content colour from the touch, on top of the style's [PressEffect].
+ * spreads a circle in the content colour from the touch, on top of the style's [PressEffect]. A
+ * pick by touch ends the typing in a text field.
  */
 @Composable
 public fun PixaSurface(
@@ -156,9 +160,15 @@ public fun PixaSurface(
     content: @Composable BoxScope.() -> Unit,
 ) {
     val source = interactionSource ?: remember { MutableInteractionSource() }
+    val focus = LocalFocusManager.current
+    val input = LocalInputModeManager.current
     InteractiveSurface(
         modifier, enabled, source,
-        Modifier.selectable(selected, source, indication = if (ripple) rememberPixaRipple(contentColor) else null, enabled = enabled, role = role, onClick = onClick),
+        Modifier.selectable(selected, source, indication = if (ripple) rememberPixaRipple(contentColor) else null, enabled = enabled, role = role) {
+            // With a keyboard the focus is on this item and stays there.
+            if (input.inputMode == InputMode.Touch) focus.clearFocus()
+            onClick()
+        },
         color, contentColor, shape, border, shadow, press, contentAlignment, content,
     )
 }

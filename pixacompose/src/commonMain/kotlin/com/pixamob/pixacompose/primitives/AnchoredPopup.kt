@@ -51,6 +51,8 @@ internal fun AnchoredPopup(
 ) {
     val state = remember { MutableTransitionState(false) }
     state.targetState = visible
+    // A passive popup, a tooltip, leaves the typing alone.
+    EndTypingWhen(visible && onDismissRequest != null)
     if (!state.currentState && !state.targetState) return
 
     val density = LocalDensity.current
@@ -71,6 +73,7 @@ internal fun AnchoredPopup(
         ) {
             Box(
                 Modifier
+                    .then(if (onDismissRequest != null) Modifier.pixaFocusRest() else Modifier)
                     .pointerInput(onDismissRequest) { detectTapGestures { onDismissRequest?.invoke() } }
                     .padding(margin)
                     // Taps on the panel itself must not dismiss it.
